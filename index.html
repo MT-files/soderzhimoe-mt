@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
+<title>&#1057;&#1086;&#1076;&#1077;&#1088;&#1078;&#1080;&#1084;&#1086;&#1077; &#1052;&#1058;</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #0b0e14;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15,20,31,.95);
+  border-bottom: 1px solid #252e40;
+  backdrop-filter: blur(12px);
+  padding: 18px;
+}
+
+nav {
+  max-width: 1000px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  color: #70a5ff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+nav a {
+  color: #b7c1d3;
+  text-decoration: none;
+  font-size: 13px;
+  margin-left: 12px;
+}
+
+nav a:hover {
+  color: #70a5ff;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+.hero {
+  padding: 75px 5px 65px;
+  animation: appear 1s ease;
+}
+
+.label {
+  color: #70a5ff;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: clamp(35px, 8vw, 58px);
+  margin: 22px 0;
+}
+
+h1 span {
+  color: #70a5ff;
+}
+
+.description {
+  color: #9da9bd;
+  line-height: 1.8;
+  max-width: 600px;
+}
+
+.button {
+  display: inline-block;
+  background: #367ff0;
+  color: white;
+  padding: 14px 23px;
+  border-radius: 10px;
+  text-decoration: none;
+  margin-top: 25px;
+  transition: .3s;
+}
+
+.button:hover {
+  background: #5794ff;
+  transform: translateY(-3px);
+}
+
+section {
+  padding: 45px 0;
+  scroll-margin-top: 80px;
+}
+
+.section-title {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.section-description {
+  color: #8e9bb0;
+  margin-bottom: 25px;
+  line-height: 1.7;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: #151c29;
+  border: 1px solid #283449;
+  border-radius: 16px;
+  padding: 25px;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-7px);
+  border-color: #70a5ff;
+  box-shadow: 0 12px 35px #0005;
+}
+
+.card-icon {
+  font-size: 30px;
+  margin-bottom: 18px;
+}
+
+.card h3 {
+  color: #80acff;
+  margin-bottom: 12px;
+}
+
+.card p {
+  color: #9da9bd;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: #68758a;
+  border-top: 1px solid #252e40;
+  margin-top: 35px;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media(max-width:600px) {
+  nav {
+    justify-content: center;
+  }
+
+  nav a {
+    margin: 0 5px;
+  }
+
+  .hero {
+    padding-top: 55px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+  <div class="logo">
+  &#1057;&#1086;&#1076;&#1077;&#1088;&#1078;&#1080;&#1084;&#1086;&#1077; &#1052;&#1058;
+  </div>
+
+  <div>
+    <a href="#about">&#1054;&#1073;&#1086; &#1084;&#1085;&#1077;</a>
+    <a href="#projects">&#1055;&#1088;&#1086;&#1077;&#1082;&#1090;&#1099;</a>
+    <a href="#achievements">&#1044;&#1086;&#1089;&#1090;&#1080;&#1078;&#1077;&#1085;&#1080;&#1103;</a>
+  </div>
+</nav>
+</header>
+
+<main>
+
+<div class="hero">
+  <div class="label">MY PERSONAL PORTFOLIO</div>
+
+  <h1>
+    &#1055;&#1088;&#1080;&#1074;&#1077;&#1090;!<br>
+    &#1071; &#1089;&#1086;&#1079;&#1076;&#1072;&#1102;
+    <span>&#1089;&#1074;&#1086;&#1080; &#1087;&#1088;&#1086;&#1077;&#1082;&#1090;&#1099;.</span>
+  </h1>
+
+  <p class="description">
+    &#1044;&#1086;&#1073;&#1088;&#1086; &#1087;&#1086;&#1078;&#1072;&#1083;&#1086;&#1074;&#1072;&#1090;&#1100;
+    &#1085;&#1072; &#1084;&#1086;&#1102; &#1083;&#1080;&#1095;&#1085;&#1091;&#1102;
+    &#1089;&#1090;&#1088;&#1072;&#1085;&#1080;&#1094;&#1091;.
+    &#1047;&#1076;&#1077;&#1089;&#1100; &#1089;&#1086;&#1073;&#1088;&#1072;&#1085;&#1099;
+    &#1084;&#1086;&#1080; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;,
+    &#1080;&#1076;&#1077;&#1080; &#1080; &#1076;&#1086;&#1089;&#1090;&#1080;&#1078;&#1077;&#1085;&#1080;&#1103;.
+  </p>
+
+  <a href="#projects" class="button">
+  &#1057;&#1084;&#1086;&#1090;&#1088;&#1077;&#1090;&#1100; &#1087;&#1088;&#1086;&#1077;&#1082;&#1090;&#1099;
+  </a>
+</div>
+
+<section id="about" class="reveal">
+  <h2 class="section-title">&#1054;&#1073;&#1086; &#1084;&#1085;&#1077;</h2>
+  <p class="section-description">
+    &#1050;&#1088;&#1072;&#1090;&#1082;&#1072;&#1103;
+    &#1080;&#1085;&#1092;&#1086;&#1088;&#1084;&#1072;&#1094;&#1080;&#1103;
+    &#1086;&#1073;&#1086; &#1084;&#1085;&#1077;,
+    &#1084;&#1086;&#1080;&#1093; &#1080;&#1085;&#1090;&#1077;&#1088;&#1077;&#1089;&#1072;&#1093;
+    &#1080; &#1094;&#1077;&#1083;&#1103;&#1093;.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">&#128100;</div>
+      <h3>&#1054;&#1073;&#1086; &#1084;&#1085;&#1077;</h3>
+      <p>&#1052;&#1086;&#1103; &#1080;&#1089;&#1090;&#1086;&#1088;&#1080;&#1103;
+      &#1080; &#1082;&#1088;&#1072;&#1090;&#1082;&#1072;&#1103;
+      &#1080;&#1085;&#1092;&#1086;&#1088;&#1084;&#1072;&#1094;&#1080;&#1103;.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">&#128161;</div>
+      <h3>&#1048;&#1076;&#1077;&#1080;</h3>
+      <p>&#1053;&#1086;&#1074;&#1099;&#1077; &#1080;&#1076;&#1077;&#1080;
+      &#1080; &#1087;&#1083;&#1072;&#1085;&#1099;
+      &#1085;&#1072; &#1073;&#1091;&#1076;&#1091;&#1097;&#1077;&#1077;.</p>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="reveal">
+  <h2 class="section-title">&#1052;&#1086;&#1080; &#1087;&#1088;&#1086;&#1077;&#1082;&#1090;&#1099;</h2>
+  <p class="section-description">
+  &#1047;&#1076;&#1077;&#1089;&#1100; &#1084;&#1086;&#1078;&#1085;&#1086;
+  &#1087;&#1086;&#1089;&#1084;&#1086;&#1090;&#1088;&#1077;&#1090;&#1100;
+  &#1084;&#1086;&#1080; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">&#127918;</div>
+      <h3>Gaming</h3>
+      <p>&#1048;&#1075;&#1088;&#1086;&#1074;&#1099;&#1077;
+      &#1087;&#1088;&#1086;&#1077;&#1082;&#1090;&#1099;
+      &#1080; &#1088;&#1072;&#1079;&#1088;&#1072;&#1073;&#1086;&#1090;&#1082;&#1080;.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">&#128187;</div>
+      <h3>Web Design</h3>
+      <p>&#1057;&#1072;&#1081;&#1090;&#1099;,
+      &#1076;&#1080;&#1079;&#1072;&#1081;&#1085;
+      &#1080; &#1080;&#1085;&#1090;&#1077;&#1088;&#1092;&#1077;&#1081;&#1089;&#1099;.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">&#128640;</div>
+      <h3>Other Projects</h3>
+      <p>&#1044;&#1088;&#1091;&#1075;&#1080;&#1077;
+      &#1080;&#1085;&#1090;&#1077;&#1088;&#1077;&#1089;&#1085;&#1099;&#1077;
+      &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;.</p>
+    </div>
+  </div>
+</section>
+
+<section id="achievements" class="reveal">
+  <h2 class="section-title">&#1044;&#1086;&#1089;&#1090;&#1080;&#1078;&#1077;&#1085;&#1080;&#1103;</h2>
+  <p class="section-description">
+  &#1052;&#1086;&#1080; &#1088;&#1077;&#1079;&#1091;&#1083;&#1100;&#1090;&#1072;&#1090;&#1099;,
+  &#1086;&#1087;&#1099;&#1090; &#1080; &#1091;&#1089;&#1087;&#1077;&#1093;&#1080;.
+  </p>
+  <div class="card">
+    <div class="card-icon">&#127942;</div>
+    <h3>&#1055;&#1091;&#1090;&#1100; &#1088;&#1072;&#1079;&#1074;&#1080;&#1090;&#1080;&#1103;</h3>
+    <p>&#1057;&#1090;&#1088;&#1077;&#1084;&#1083;&#1077;&#1085;&#1080;&#1077;
+    &#1082; &#1085;&#1086;&#1074;&#1099;&#1084;
+    &#1079;&#1085;&#1072;&#1085;&#1080;&#1103;&#1084;
+    &#1080; &#1087;&#1086;&#1089;&#1090;&#1086;&#1103;&#1085;&#1085;&#1086;&#1084;&#1091;
+    &#1088;&#1072;&#1079;&#1074;&#1080;&#1090;&#1080;&#1102;.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  &#169; 2026 &#1057;&#1086;&#1076;&#1077;&#1088;&#1078;&#1080;&#1084;&#1086;&#1077; &#1052;&#1058;
+  <br><br>
+  Personal Portfolio
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("show");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach(element => {
+  observer.observe(element);
+});
+</script>
+
+</body>
+</html>
