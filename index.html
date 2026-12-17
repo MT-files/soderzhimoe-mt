@@ -223,6 +223,17 @@ footer{
 @media(max-width:560px){.comment-form{flex-direction:column}.comment-form button{align-self:stretch}}
 
 
+
+/* Полноэкранный просмотр фотографий с масштабированием */
+#photoViewer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#photoViewer.open{display:flex}
+#photoViewerImage{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none;will-change:transform}
+.viewer-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;font-size:25px;line-height:1;background:#242238eF;border:1px solid #ffffff35;color:#fff;box-shadow:0 4px 18px #0008}
+.viewer-tools{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#171725eF;border:1px solid #ffffff25;box-shadow:0 5px 25px #0008}
+.viewer-tools button{width:42px;height:42px;padding:0;font-size:23px;background:#ffffff12;border:1px solid #ffffff25;box-shadow:none}
+#viewerZoomValue{min-width:48px;text-align:center;color:#fff;font-size:12px}
+.viewer-hint{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;color:#ffffffa8;font-size:11px;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -325,6 +336,18 @@ footer{
 
 
 <footer>© 2026 Содержимое МТ · Творческое пространство сообщества</footer>
+
+<div id="photoViewer" aria-label="Просмотр фотографии" role="dialog" aria-modal="true">
+ <div class="viewer-hint">Сведите или разведите пальцы, чтобы изменить масштаб</div>
+ <button type="button" class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button>
+ <img id="photoViewerImage" alt="Полноэкранная фотография" draggable="false">
+ <div class="viewer-tools">
+  <button type="button" id="viewerZoomOut" aria-label="Уменьшить">−</button>
+  <span id="viewerZoomValue">100%</span>
+  <button type="button" id="viewerZoomIn" aria-label="Увеличить">+</button>
+  <button type="button" id="viewerZoomReset" aria-label="Сбросить масштаб">↺</button>
+ </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -499,6 +522,62 @@ function renderProfile(){
   }catch(e){alert("Не удалось удалить комментарий: "+e.message);button.disabled=false;}
  }
 
+
+ // Полноэкранный просмотр фото: масштабирование кнопками, жестом pinch и перетаскиванием.
+ const viewer=$("photoViewer"), viewerImage=$("photoViewerImage");
+ let viewerScale=1, viewerX=0, viewerY=0, viewerPointers=new Map(), pinchStart=0, pinchScale=1, dragX=0, dragY=0, lastTap=0, viewerHistory=false;
+ function paintViewer(){
+  viewerImage.style.transform=`translate(${viewerX}px,${viewerY}px) scale(${viewerScale})`;
+  $("viewerZoomValue").textContent=Math.round(viewerScale*100)+"%";
+ }
+ function setViewerScale(next){
+  viewerScale=Math.max(1,Math.min(8,next));
+  if(viewerScale===1){viewerX=0;viewerY=0;}
+  paintViewer();
+ }
+ function openPhotoViewer(src,alt){
+  viewerImage.src=src;viewerImage.alt=alt||"Фотография";
+  viewerScale=1;viewerX=0;viewerY=0;viewerPointers.clear();paintViewer();
+  viewer.classList.add("open");document.body.style.overflow="hidden";
+  viewerHistory=true;
+  history.pushState({...history.state,photoViewer:true},"",location.href);
+ }
+ function hidePhotoViewer(){
+  if(!viewer.classList.contains("open"))return;
+  viewer.classList.remove("open");viewerImage.removeAttribute("src");
+  document.body.style.overflow="";viewerPointers.clear();
+ }
+ function closePhotoViewer(){
+  if(!viewer.classList.contains("open"))return;
+  if(viewerHistory&&history.state?.photoViewer){history.back();}
+  else hidePhotoViewer();
+ }
+ $("viewerClose").onclick=closePhotoViewer;
+ $("viewerZoomIn").onclick=()=>setViewerScale(viewerScale*1.35);
+ $("viewerZoomOut").onclick=()=>setViewerScale(viewerScale/1.35);
+ $("viewerZoomReset").onclick=()=>setViewerScale(1);
+ viewer.addEventListener("click",e=>{if(e.target===viewer)closePhotoViewer();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closePhotoViewer();});
+ viewerImage.addEventListener("pointerdown",e=>{
+  e.preventDefault();viewerImage.setPointerCapture(e.pointerId);
+  viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size===1){dragX=e.clientX-viewerX;dragY=e.clientY-viewerY;}
+  if(viewerPointers.size===2){const pts=[...viewerPointers.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchScale=viewerScale;}
+ });
+ viewerImage.addEventListener("pointermove",e=>{
+  if(!viewerPointers.has(e.pointerId))return;
+  viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size>=2){
+   const pts=[...viewerPointers.values()];const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(pinchStart>0)setViewerScale(pinchScale*d/pinchStart);
+  }else if(viewerScale>1){viewerX=e.clientX-dragX;viewerY=e.clientY-dragY;paintViewer();}
+ });
+ function releaseViewerPointer(e){viewerPointers.delete(e.pointerId);if(viewerPointers.size===1){const p=[...viewerPointers.values()][0];dragX=p.x-viewerX;dragY=p.y-viewerY;}else if(!viewerPointers.size)pinchStart=0;}
+ viewerImage.addEventListener("pointerup",releaseViewerPointer);
+ viewerImage.addEventListener("pointercancel",releaseViewerPointer);
+ viewerImage.addEventListener("dblclick",e=>{e.preventDefault();setViewerScale(viewerScale>1?1:2.5);});
+ viewerImage.addEventListener("wheel",e=>{e.preventDefault();setViewerScale(viewerScale*(e.deltaY<0?1.15:1/1.15));},{passive:false});
+
  async function renderAlbum(a){
   activeAlbum=a;
   const grid=$("albumPhotos");
@@ -540,7 +619,8 @@ function renderProfile(){
    el.src=pub(m.storage_path);
    if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true;}
    else{
-    el.alt=a.name;el.loading="lazy";
+    el.alt=a.name;el.loading="lazy";el.style.cursor="zoom-in";
+    el.addEventListener("click",()=>openPhotoViewer(el.currentSrc||el.src,el.alt));
    }
    card.append(el);
 
@@ -930,6 +1010,9 @@ db.auth.onAuthStateChange(()=>{
 });
 
 window.addEventListener("popstate",()=>{
+ if(viewer.classList.contains("open")){
+  viewerHistory=false;hidePhotoViewer();return;
+ }
  const slug=new URLSearchParams(location.search).get("album");
  const a=albums.find(x=>x.slug===slug);
 
