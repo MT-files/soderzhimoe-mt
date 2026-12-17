@@ -154,11 +154,11 @@ input::placeholder{color:#77778f}
 .hidden{display:none!important}
 .photos{columns:3 230px;column-gap:17px}
 .photo{
- break-inside:avoid;background:#171725;
+ width:100%;break-inside:avoid;background:#171725;
  border:1px solid #ffffff12;margin:0 0 17px;
  border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #0003;
 }
-.photo img,.photo video{width:100%;height:auto;display:block}
+.photo img,.photo video{width:100%;height:auto;max-width:100%;max-height:none;display:block;object-fit:contain}
 .photo .actions{padding:11px;display:flex;gap:8px;flex-wrap:wrap}
 .back{
  margin:0 0 22px;background:transparent;
@@ -193,8 +193,8 @@ footer{
  .hero p{font-size:14px}
  .sectionhead{display:block}
  .panel{padding:19px}
- .photos{columns:2 145px;column-gap:10px}
- .photo{margin-bottom:10px}
+ .photos{columns:1;column-gap:0}
+ .photo{width:100%;margin-bottom:14px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
@@ -221,6 +221,7 @@ footer{
 .comment-form button{align-self:flex-end;padding:10px 12px}
 .social-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
 @media(max-width:560px){.comment-form{flex-direction:column}.comment-form button{align-self:stretch}}
+
 
 </style>
 </head>
@@ -321,6 +322,8 @@ footer{
 </section>
 </main>
 
+
+
 <footer>© 2026 Содержимое МТ · Творческое пространство сообщества</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -350,6 +353,7 @@ const say=(id,msg)=>$(id).textContent=msg;
 const slugify=s=>s.toLowerCase().trim().normalize("NFKC").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"").slice(0,48)||"album";
 const pub=path=>db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 const video=m=>(m.content_type||"").startsWith("video/");
+
 
 function page(which){
  ["feedPage","profilePage","accountPage","albumPage"].forEach(id=>$(id).classList.toggle("hidden",id!==which));
@@ -535,7 +539,9 @@ function renderProfile(){
    const el=document.createElement(video(m)?"video":"img");
    el.src=pub(m.storage_path);
    if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true;}
-   else{el.alt=a.name;el.loading="lazy";}
+   else{
+    el.alt=a.name;el.loading="lazy";
+   }
    card.append(el);
 
    if(own(a)){
