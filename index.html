@@ -185,6 +185,39 @@ async function deleteMedia(m,b){
   await load();if(activeAlbum){const a=albums.find(x=>x.id===activeAlbum.id);if(a)openAlbum(a,false)}
  }catch(e){alert("Не удалось удалить: "+e.message);b.disabled=false}
 }
+ async function deleteAlbum(a,b){
+ if(!confirm("Удалить альбом «"+a.name+"» и все фотографии внутри?"))return;
+ b.disabled=true;
+ try{
+  const {data:media,error:me}=await db
+   .from("portfolio_media")
+   .select("id,storage_path")
+   .eq("album_id",a.id);
+  if(me)throw me;
+
+  const paths=(media||[]).map(m=>m.storage_path);
+
+  if(paths.length){
+   const {error:se}=await db.storage.from(BUCKET).remove(paths);
+   if(se)throw se;
+  }
+
+  const {error:de}=await db.from("portfolio_media")
+   .delete().eq("album_id",a.id);
+  if(de)throw de;
+
+  const {error:ae}=await db.from("portfolio_albums")
+   .delete().eq("id",a.id);
+  if(ae)throw ae;
+
+  say("createStatus","Альбом удалён.");
+  await load();
+  page("profilePage");
+ }catch(e){
+  alert("Не удалось удалить альбом: "+e.message);
+  b.disabled=false;
+ }
+}
 async function logout(){await db.auth.signOut();await syncUser();await load();page("feedPage")}
 $("feedNav").onclick=()=>{history.pushState(null,"",location.pathname);page("feedPage");window.scrollTo(0,0)};
 $("profileNav").onclick=()=>{page(user?"profilePage":"accountPage")};
