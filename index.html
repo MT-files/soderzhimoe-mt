@@ -1,321 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
-<title>Содержимое МТ — фотоальбомы</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114"><title>Содержимое МТ — фотосообщество</title>
 <style>
-:root{--bg:#101114;--panel:#191b20;--panel2:#20232a;--line:#30343d;--text:#f4f2ee;--muted:#a4a6ad;--accent:#c6a77b;--danger:#c65c5c}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-header{position:sticky;top:0;z-index:10;background:#101114eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{max-width:1180px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.logo{font-size:20px;font-weight:700;letter-spacing:.02em;color:var(--text);text-decoration:none}.logo span{color:var(--accent)}
-.navlink{color:var(--muted);text-decoration:none;font-size:14px}.navlink:hover{color:var(--accent)}
-main{max-width:1180px;margin:auto;padding:0 24px}
-.hero{min-height:340px;padding:82px 0 66px;display:flex;flex-direction:column;justify-content:center}
-.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
-h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(42px,8vw,82px);line-height:1.02;max-width:820px;margin:20px 0}
-.hero p{max-width:540px;color:var(--muted);font-size:16px;line-height:1.8;margin:0}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:20px 0 26px}
-h2{font-family:Georgia,serif;font-size:clamp(28px,5vw,42px);font-weight:400;margin:0 0 8px}
-.sub{color:var(--muted);line-height:1.6;margin:0}
-.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.album-card{border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;cursor:pointer;transition:.25s;min-width:0}
-.album-card:hover{transform:translateY(-4px);border-color:#8f795c}
-.album-cover{height:260px;background:#25272c;overflow:hidden;position:relative}
-.album-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.album-card:hover .album-cover img{transform:scale(1.04)}
-.cover-empty{height:100%;display:grid;place-items:center;color:#747780;font-size:42px}
-.album-info{padding:17px 18px 19px}.album-info h3{font-family:Georgia,serif;font-size:23px;font-weight:400;margin:0 0 7px}.album-info p{color:var(--muted);font-size:13px;margin:0}
-.album-view{display:none;padding:36px 0 60px}.album-view.active{display:block}
-.back{background:none;border:0;color:var(--accent);padding:0 0 22px;cursor:pointer;font-size:14px}
-.photo-grid{columns:3 240px;column-gap:14px;margin-top:24px}
-.photo-card{break-inside:avoid;margin:0 0 14px;position:relative;background:var(--panel);border-radius:6px;overflow:hidden}
-.photo-card img,.photo-card video{width:100%;height:auto;display:block;cursor:zoom-in}
-.photo-actions{display:flex;gap:6px;flex-wrap:wrap;padding:9px}
-button,.btn{border:1px solid #6f604c;background:var(--accent);color:#171717;padding:10px 15px;border-radius:5px;font-weight:600;cursor:pointer;font-size:13px}
-button:hover,.btn:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}
-button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
-button.danger{background:transparent;color:#ffaaaa;border-color:#754444}
-.admin{margin:55px 0 70px;padding:25px;border:1px solid var(--line);background:var(--panel);border-radius:8px}
-.admin h2{font-size:30px}.admin-note{color:var(--muted);font-size:13px;line-height:1.6}
-.admin-login,.admin-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-input,select{min-width:0;background:#111318;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:12px;font:inherit}
-input[type=email],input[type=password],input[type=text],select{flex:1 1 190px}
-input[type=file]{width:100%;padding:10px}
-.admin-panel[hidden],.admin-login[hidden]{display:none}
-.tool-block{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
-.tool-block h3{font-size:16px;margin:0 0 12px}
-.status{color:var(--muted);font-size:13px;min-height:20px;margin:12px 0 0;line-height:1.5}
-.album-admin-list{display:grid;gap:8px;margin-top:12px}
-.album-admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111318;padding:10px;border-radius:5px}
-.album-admin-row span{overflow-wrap:anywhere;font-size:14px}
-footer{border-top:1px solid var(--line);padding:30px 20px;text-align:center;color:#777b84;font-size:13px}
-.lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:30;align-items:center;justify-content:center;padding:20px}
-.lightbox.open{display:flex}.lightbox img,.lightbox video{max-width:95vw;max-height:88vh;object-fit:contain}
-.lightbox button{position:absolute;top:18px;right:18px}
-.empty{padding:38px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
-@media(max-width:800px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.album-cover{height:220px}}
-@media(max-width:540px){nav{padding:15px 16px}main{padding:0 16px}.hero{min-height:300px;padding:65px 0 50px}.album-grid{grid-template-columns:1fr;gap:16px}.album-cover{height:250px}.admin{padding:18px;margin:40px 0}.section-head{align-items:start;flex-direction:column}.album-admin-row{align-items:flex-start;flex-direction:column}}
+:root{--bg:#101114;--panel:#191b20;--line:#30343d;--text:#f4f2ee;--muted:#a4a6ad;--accent:#c6a77b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101114ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav,main{max-width:1180px;margin:auto;padding-left:22px;padding-right:22px}nav{min-height:66px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+a{color:var(--accent)}.logo{font-size:20px;font-weight:700;color:var(--text);text-decoration:none;margin-right:auto}.logo span{color:var(--accent)}
+.navbtn{background:none;border:0;color:var(--muted);padding:9px 3px;cursor:pointer}.navbtn:hover{color:var(--accent)}
+main{padding-top:30px;padding-bottom:60px}.hero{padding:55px 0 42px}.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(40px,7vw,74px);line-height:1.04;margin:17px 0;max-width:780px}h2{font-size:clamp(28px,4vw,40px);margin:7px 0 10px}h3{font-size:23px;margin:0 0 8px}
+p{line-height:1.65}.muted,.status{color:var(--muted)}.section{margin:30px 0 50px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;min-width:0}.card:hover{border-color:var(--accent)}
+.cover{height:240px;background:#24262c;display:grid;place-items:center;overflow:hidden;color:#777}.cover img{width:100%;height:100%;object-fit:cover}.info{padding:15px}.info p{font-size:13px;color:var(--muted);margin:0}
+button,.button{border:1px solid #8e795b;background:var(--accent);color:#171717;padding:10px 14px;border-radius:5px;font-weight:600;cursor:pointer;font-size:13px}
+button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button.danger{background:transparent;color:#ffaaaa;border-color:#754444}
+button:disabled{opacity:.5;cursor:wait}input,select{background:#111318;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:12px;min-width:0;font:inherit}input[type=file]{width:100%}
+.panel{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:24px 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.row input,.row select{flex:1 1 190px}
+.hidden{display:none!important}.photos{columns:3 230px;column-gap:14px}.photo{break-inside:avoid;background:var(--panel);margin:0 0 14px;border-radius:6px;overflow:hidden}.photo img,.photo video{width:100%;height:auto;display:block}.photo .actions{padding:9px;display:flex;gap:7px;flex-wrap:wrap}
+.back{margin:0 0 22px;background:transparent;color:var(--accent);border:0;padding:0}.empty{padding:30px;border:1px dashed var(--line);color:var(--muted);text-align:center;border-radius:7px}
+.status{min-height:20px;font-size:13px}footer{text-align:center;border-top:1px solid var(--line);padding:28px;color:#777}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:200px}}
+@media(max-width:520px){nav,main{padding-left:15px;padding-right:15px}.grid{grid-template-columns:1fr}.cover{height:245px}.hero{padding-top:35px}.sectionhead{display:block}}
 </style>
 </head>
 <body>
-<header><nav><a class="logo" href="#" id="homeLink">Содержимое <span>МТ</span></a><a class="navlink" href="#albums">Фотоальбомы</a></nav></header>
+<header><nav>
+<a class="logo" href="#" id="homeLink">Содержимое <span>МТ</span></a>
+<button class="navbtn" id="feedNav">Общая галерея</button>
+<button class="navbtn" id="profileNav">Мой профиль</button>
+<button class="navbtn" id="accountNav">Войти / регистрация</button>
+</nav></header>
 <main>
-<section class="hero" id="top">
-<div class="eyebrow">ЛИЧНАЯ ФОТОГАЛЕРЕЯ</div>
-<h1>Моменты,<br>которые хочется сохранить.</h1>
-<p>Коллекция фотографий и видео, собранных в отдельные истории и альбомы.</p>
+<section class="hero" id="hero"><div class="eyebrow">ФОТОСООБЩЕСТВО</div><h1>Истории в фотографиях.</h1><p class="muted">Публикуй свои альбомы, открывай чужие и делись отдельными ссылками.</p></section>
+<section id="feedPage" class="section"><div class="sectionhead"><div><div class="eyebrow">ДЛЯ ВСЕХ</div><h2>Общая галерея</h2><p class="muted">Публичные альбомы участников сообщества.</p></div></div><div id="feedStatus" class="status"></div><div id="feedGrid" class="grid"></div></section>
+<section id="profilePage" class="section hidden"><div class="eyebrow">ЛИЧНЫЙ РАЗДЕЛ</div><h2 id="profileTitle">Мой профиль</h2><p id="profileEmail" class="muted"></p>
+<div id="profileAlbums" class="grid"></div>
+<div id="profileTools" class="panel hidden"><h3>Создать альбом</h3><div class="row"><input id="albumName" maxlength="60" placeholder="Название альбома"><button id="createAlbum">Создать</button></div><p id="createStatus" class="status"></p>
+<h3>Загрузить фото или видео</h3><div class="row"><select id="uploadAlbum"><option value="">Выбери свой альбом</option></select><input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple></div><div class="row"><button id="uploadFiles">Опубликовать</button></div><p id="uploadStatus" class="status"></p>
+<div id="adminTools" class="hidden"><hr><h3>Управление сообществом</h3><p class="muted">Администратор может удалять публикации участников.</p></div>
+<button class="secondary" id="logout">Выйти</button></div>
+<div id="profileLoginHint" class="panel">Войди или зарегистрируйся, чтобы создать профиль и публиковать свои альбомы.</div>
 </section>
-<section id="albums">
-<div class="section-head"><div><div class="eyebrow">КОЛЛЕКЦИЯ</div><h2>Фотоальбомы</h2><p class="sub">Выбери альбом, чтобы посмотреть фотографии.</p></div></div>
-<div id="albumsStatus" class="status" aria-live="polite"></div>
-<div id="albumsGrid" class="album-grid"></div>
-</section>
-<section id="albumView" class="album-view">
-<button class="back" id="backButton">← Все альбомы</button>
-<div class="eyebrow">ФОТОАЛЬБОМ</div><h2 id="albumTitle"></h2><p class="sub" id="albumCount"></p>
-<div id="photoGrid" class="photo-grid"></div>
-</section>
-
-<section class="admin" id="admin">
-<div class="eyebrow">УПРАВЛЕНИЕ</div><h2>Панель администратора</h2>
-<p class="admin-note">Войти может только администратор, указанный в политиках Supabase. Публичные посетители видят альбомы и фотографии, но не могут ими управлять.</p>
-<div class="admin-login" id="adminLogin">
-<input id="email" type="email" placeholder="Email администратора" autocomplete="username">
-<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
-<button id="loginButton">Войти</button>
-</div>
-<div class="admin-panel" id="adminPanel" hidden>
-<div class="tool-block">
-<h3>Создать альбом</h3>
-<div class="admin-tools"><input id="newAlbumName" type="text" maxlength="60" placeholder="Например: Путешествия"><button id="createAlbumButton">Создать альбом</button></div>
-<p class="status" id="createStatus" aria-live="polite"></p>
-</div>
-<div class="tool-block">
-<h3>Загрузить фотографии или видео</h3>
-<div class="admin-tools"><select id="uploadAlbum"><option value="">Выбери альбом</option></select></div>
-<div class="admin-tools"><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple></div>
-<div class="admin-tools"><button id="uploadButton">Загрузить выбранные файлы</button><button class="secondary" id="importButton">Подключить старые фото из Storage</button></div>
-<p class="status" id="uploadStatus" aria-live="polite"></p>
-</div>
-<div class="tool-block">
-<h3>Мои альбомы</h3><div id="adminAlbumList" class="album-admin-list"></div>
-<p class="admin-note">Удалить альбом можно, только если в нём нет фотографий. Сначала удали или перенеси фотографии.</p>
-</div>
-<div class="tool-block"><button class="secondary" id="logoutButton">Выйти из панели</button></div>
-</div>
-<p class="status" id="loginStatus" role="status" aria-live="polite">Подключаем панель администратора…</p>
-</section>
-</main>
-<footer>© 2026 Содержимое МТ · Фотоальбомы</footer>
-<div class="lightbox" id="lightbox"><button id="closeLightbox">Закрыть ✕</button><div id="lightboxContent"></div></div>
+<section id="accountPage" class="section hidden"><div class="eyebrow">УЧАСТИЕ</div><h2>Аккаунт</h2><div class="panel"><div class="row"><input id="email" type="email" autocomplete="email" placeholder="Email"><input id="password" type="password" autocomplete="new-password" placeholder="Пароль (не менее 8 символов)"></div><div class="row"><button id="signIn">Войти</button><button id="signUp" class="secondary">Создать аккаунт</button></div><p id="authStatus" class="status">При включённом подтверждении email проверь почту после регистрации.</p></div></section>
+<section id="albumPage" class="section hidden"><button class="back" id="backFeed">← К общей галерее</button><div class="eyebrow">ПУБЛИЧНЫЙ АЛЬБОМ</div><h2 id="albumTitle"></h2><p id="albumMeta" class="muted"></p><div class="row"><button class="secondary" id="copyLink">Скопировать ссылку</button><span id="copyStatus" class="status"></span></div><div id="albumPhotos" class="photos"></div></section>
+</main><footer>© 2026 Содержимое МТ · Фотосообщество</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.__supabaseReady = new Promise(resolve => {
-  if (window.supabase) { resolve(true); return; }
-  const loadFallback = () => {
-    const fallback = document.createElement("script");
-    fallback.src = "https://unpkg.com/@supabase/supabase-js@2";
-    fallback.onload = () => resolve(Boolean(window.supabase));
-    fallback.onerror = () => resolve(false);
-    document.head.appendChild(fallback);
-  };
-  const primary = document.createElement("script");
-  primary.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-  primary.onload = () => window.supabase ? resolve(true) : loadFallback();
-  primary.onerror = loadFallback;
-  document.head.appendChild(primary);
-});
-</script>
-<script>
-(async () => {
-await window.__supabaseReady;
-if (!window.supabase) {
-  const message = "Не удалось загрузить библиотеку Supabase. Проверь интернет-соединение и обнови страницу.";
-  const statusEl = document.getElementById("loginStatus");
-  if (statusEl) statusEl.textContent = message;
-  const button = document.getElementById("loginButton");
-  if (button) button.disabled = true;
-  return;
+(async()=>{
+"use strict";
+const URL="https://yvaumwkqsmqapkauiltl.supabase.co";
+const KEY="sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
+const BUCKET="Media",ADMIN_ID="1f8fa212-1d70-4a85-a97f-d6d323dae662";
+const MAX=50*1024*1024,ALLOWED=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+const $=id=>document.getElementById(id),db=window.supabase?.createClient(URL,KEY);
+if(!db){$("feedStatus").textContent="Не загрузилась библиотека Supabase. Обнови страницу или проверь подключение.";return}
+let user=null,albums=[],media=[],activeAlbum=null;
+const isAdmin=()=>user?.id===ADMIN_ID;
+const say=(id,msg)=>$(id).textContent=msg;
+const slugify=s=>s.toLowerCase().trim().normalize("NFKC").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"").slice(0,48)||"album";
+const pub=path=>db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+const video=m=>(m.content_type||"").startsWith("video/");
+function page(which){["feedPage","profilePage","accountPage","albumPage"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("hero").classList.toggle("hidden",which==="albumPage");}
+function own(a){return user&&(isAdmin()||a.owner_id===user.id)}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function albumCard(a){
+ const list=media.filter(m=>m.album_id===a.id),el=document.createElement("article");el.className="card";
+ const cover=document.createElement("div");cover.className="cover";
+ if(list.length){let img=document.createElement("img");img.src=pub(list[0].storage_path);img.alt=a.name;img.loading="lazy";cover.append(img)}else cover.textContent="✳";
+ const info=document.createElement("div");info.className="info";
+ const h=document.createElement("h3");h.textContent=a.name;const p=document.createElement("p");p.textContent=list.length+" файлов · "+(a.owner_email||"участник");
+ info.append(h,p);el.append(cover,info);el.addEventListener("click",()=>openAlbum(a,true));return el;
 }
-const SUPABASE_URL = "https://yvaumwkqsmqapkauiltl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
-const BUCKET = "Media";
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-let albums = [], mediaItems = [], isAdmin = false;
-
-function status(id,msg){$(id).textContent=msg}
-function slugify(value){return value.toLowerCase().trim().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-+|-+$/g,"") || "album"}
-function isVideo(item){return (item.content_type||"").startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(item.storage_path)}
-function publicUrl(path){return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function refreshAuth(){
- const {data,error}=await db.auth.getSession(); if(error) throw error;
- isAdmin=!!data.session;
- $("adminLogin").hidden=isAdmin; $("adminPanel").hidden=!isAdmin;
+function renderFeed(){const g=$("feedGrid");g.replaceChildren();if(!albums.length){g.innerHTML='<div class="empty">Пока нет опубликованных альбомов.</div>';return}albums.forEach(a=>g.append(albumCard(a)))}
+function renderProfile(){
+ const g=$("profileAlbums");g.replaceChildren();$("profileTitle").textContent=isAdmin()?"Профиль администратора":"Мой профиль";
+ $("profileEmail").textContent=user?.email||"";
+ $("profileTools").classList.toggle("hidden",!user);$("profileLoginHint").classList.toggle("hidden",!!user);
+ $("adminTools").classList.toggle("hidden",!isAdmin());
+ const mine=albums.filter(own);if(!mine.length){g.innerHTML='<div class="empty">У тебя пока нет альбомов. Создай первый ниже.</div>'}
+ else mine.forEach(a=>g.append(albumCard(a)));
+ const sel=$("uploadAlbum");sel.replaceChildren(new Option("Выбери свой альбом",""));
+ mine.forEach(a=>sel.add(new Option(a.name,a.id)));
 }
-async function login(){
+function renderAlbum(a){
+ activeAlbum=a;$("albumTitle").textContent=a.name;
+ const count=media.filter(m=>m.album_id===a.id).length;
+ $("albumMeta").textContent=count+" файлов · "+(a.owner_email||"участник");
+ const grid=$("albumPhotos");grid.replaceChildren();
+ const list=media.filter(m=>m.album_id===a.id);
+ if(!list.length)grid.innerHTML='<div class="empty">В альбоме пока нет фотографий.</div>';
+ list.forEach(m=>{
+  const card=document.createElement("article");card.className="photo";
+  let el=document.createElement(video(m)?"video":"img");el.src=pub(m.storage_path);
+  if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true}else{el.alt=a.name;el.loading="lazy"}
+  card.append(el);
+  if(own(a)){
+   const actions=document.createElement("div");actions.className="actions";
+   const del=document.createElement("button");del.className="danger";del.textContent="Удалить файл";
+   del.onclick=()=>deleteMedia(m,del);actions.append(del);card.append(actions);
+  }
+  grid.append(card);
+ });
+ page("albumPage");
+}
+function openAlbum(a,push){renderAlbum(a);if(push){const u=new URL(location.href);u.searchParams.set("album",a.slug);history.pushState(null,"",u)}}
+async function load(){
+ say("feedStatus","Загружаем галерею…");
+ const [{data:a,error:ae},{data:m,error:me}]=await Promise.all([
+  db.from("portfolio_albums").select("*").order("created_at",{ascending:false}),
+  db.from("portfolio_media").select("*").order("created_at",{ascending:false})
+ ]);
+ if(ae)throw ae;if(me)throw me;albums=a||[];media=m||[];
+ renderFeed();renderProfile();say("feedStatus","");
+ const slug=new URLSearchParams(location.search).get("album");
+ if(slug){const found=albums.find(a=>a.slug===slug);if(found)openAlbum(found,false);else page("feedPage")}
+ else page("feedPage");
+}
+async function syncUser(){
+ const {data,error}=await db.auth.getUser();if(error)throw error;user=data.user||null;
+ $("accountNav").textContent=user?"Аккаунт / вход":"Войти / регистрация";
+ $("profileNav").textContent=user?"Мой профиль":"Профиль";
+}
+async function signUp(){
  const email=$("email").value.trim(),password=$("password").value;
- if(!email||!password){status("loginStatus","Введи email и пароль.");return}
- $("loginButton").disabled=true;status("loginStatus","Выполняется вход...");
- try{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;$("password").value="";await refreshAuth();await loadAll();status("loginStatus","Вход выполнен.");}
- catch(e){status("loginStatus","Не удалось войти: "+e.message)}
- finally{$("loginButton").disabled=false}
+ if(!email||password.length<8){say("authStatus","Введи email и пароль не короче 8 символов.");return}
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){say("authStatus","Ошибка регистрации: "+error.message);return}
+ say("authStatus",data.session?"Аккаунт создан.":"Аккаунт создан. Проверь почту для подтверждения, затем войди.");
+ if(data.session){await syncUser();await load();page("profilePage")}
 }
-async function logout(){const {error}=await db.auth.signOut();if(error){status("loginStatus","Ошибка выхода: "+error.message);return}await refreshAuth();await loadAll();status("loginStatus","Ты вышел из панели администратора.")}
-async function loadAll(){
- status("albumsStatus","Загружаем альбомы...");
- try{
-  const [a,m]=await Promise.all([
-   db.from("portfolio_albums").select("*").order("created_at",{ascending:false}),
-   db.from("portfolio_media").select("*").order("created_at",{ascending:false})
-  ]);
-  if(a.error)throw a.error;if(m.error)throw m.error;
-  albums=a.data||[];mediaItems=m.data||[];
-  renderAlbums();renderAdmin();
-  const slug=new URLSearchParams(location.search).get("album");
-  if(slug){const found=albums.find(x=>x.slug===slug);if(found)openAlbum(found,false);else{history.replaceState(null,"",location.pathname);showAlbums()}}
-  else showAlbums();
-  status("albumsStatus",albums.length?"":"Пока нет альбомов. Скоро здесь появятся фотографии.");
- }catch(e){status("albumsStatus","Не удалось загрузить альбомы. Проверь, что SQL-скрипт выполнен в Supabase. Подробности: "+e.message)}
+async function signIn(){
+ const email=$("email").value.trim(),password=$("password").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){say("authStatus","Не удалось войти: "+error.message);return}
+ await syncUser();await load();page("profilePage");
 }
-function renderAlbums(){
- const grid=$("albumsGrid");grid.replaceChildren();
- if(!albums.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Альбомы пока не созданы.</div>';return}
- albums.forEach(album=>{
-  const items=mediaItems.filter(x=>x.album_id===album.id);
-  const card=document.createElement("article");card.className="album-card";
-  const cover=document.createElement("div");cover.className="album-cover";
-  if(items.length){const img=document.createElement("img");img.src=publicUrl(items[0].storage_path);img.alt=album.name;img.loading="lazy";cover.appendChild(img)}
-  else cover.innerHTML='<div class="cover-empty">✳</div>';
-  const info=document.createElement("div");info.className="album-info";
-  info.innerHTML='<h3>'+escapeHtml(album.name)+'</h3><p>'+items.length+' файлов</p>';
-  card.append(cover,info);card.addEventListener("click",()=>openAlbum(album,true));grid.appendChild(card);
- });
-}
-function showAlbums(){$("albumView").classList.remove("active");$("albums").style.display="block";window.scrollTo({top:$("albums").offsetTop-75,behavior:"smooth"})}
-function openAlbum(album,updateUrl){
- $("albums").style.display="none";$("albumView").classList.add("active");
- $("albumTitle").textContent=album.name;
- const items=mediaItems.filter(x=>x.album_id===album.id);
- $("albumCount").textContent=items.length+" файлов";
- const grid=$("photoGrid");grid.replaceChildren();
- if(!items.length)grid.innerHTML='<div class="empty">В этом альбоме пока нет фотографий.</div>';
- items.forEach(item=>{
-  const card=document.createElement("article");card.className="photo-card";
-  const url=publicUrl(item.storage_path);const media=document.createElement(isVideo(item)?"video":"img");media.src=url;
-  if(media.tagName==="VIDEO"){media.controls=true;media.preload="metadata";media.playsInline=true}
-  else{media.alt=album.name;media.loading="lazy";media.addEventListener("click",()=>showLightbox(url,false))}
-  card.appendChild(media);
-  if(isAdmin){
-   const actions=document.createElement("div");actions.className="photo-actions";
-   const move=document.createElement("select");move.setAttribute("aria-label","Переместить в альбом");
-   albums.forEach(a=>{const op=document.createElement("option");op.value=a.id;op.textContent=a.name;op.selected=a.id===album.id;move.appendChild(op)});
-   move.addEventListener("change",()=>moveMedia(item,move.value));
-   const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.addEventListener("click",()=>deleteMedia(item,del));
-   actions.append(move,del);card.appendChild(actions);
-  }
-  grid.appendChild(card);
- });
- if(updateUrl){const u=new URL(location.href);u.searchParams.set("album",album.slug);history.pushState(null,"",u)}
-}
-function showLightbox(url,video){const box=$("lightbox"),content=$("lightboxContent");content.replaceChildren();const el=document.createElement(video?"video":"img");el.src=url;if(video){el.controls=true;el.autoplay=true}else el.alt="Фото";content.appendChild(el);box.classList.add("open")}
-function closeLightbox(){$("lightbox").classList.remove("open");$("lightboxContent").replaceChildren()}
 async function createAlbum(){
- const name=$("newAlbumName").value.trim();if(!name){status("createStatus","Введи название альбома.");return}
- const base=slugify(name);let slug=base,n=2;while(albums.some(a=>a.slug===slug)){slug=base+"-"+n++}
- $("createAlbumButton").disabled=true;
- try{const {error}=await db.from("portfolio_albums").insert({name,slug});if(error)throw error;$("newAlbumName").value="";status("createStatus","Альбом создан.");await loadAll()}
- catch(e){status("createStatus","Не удалось создать альбом: "+e.message)}
- finally{$("createAlbumButton").disabled=false}
+ if(!user)return;const name=$("albumName").value.trim();
+ if(!name){say("createStatus","Напиши название альбома.");return}
+ let slug=slugify(name),suffix=2;while(albums.some(a=>a.slug===slug))slug=slugify(name)+"-"+suffix++;
+ const {error}=await db.from("portfolio_albums").insert({name,slug,owner_id:user.id});
+ if(error){say("createStatus","Не удалось создать альбом: "+error.message);return}
+ $("albumName").value="";say("createStatus","Альбом опубликован в общей галерее.");await load();page("profilePage");
 }
-function renderAdmin(){
- const select=$("uploadAlbum");select.innerHTML='<option value="">Выбери альбом</option>';
- albums.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;select.appendChild(o)});
- const list=$("adminAlbumList");list.replaceChildren();
- albums.forEach(a=>{
-  const row=document.createElement("div");row.className="album-admin-row";
-  const label=document.createElement("span");label.textContent=a.name+" · "+mediaItems.filter(m=>m.album_id===a.id).length+" файлов";
-  const del=document.createElement("button");del.className="danger";del.textContent="Удалить альбом";
-  del.addEventListener("click",()=>deleteAlbum(a,del));row.append(label,del);list.appendChild(row);
- });
-}
-async function uploadFiles(){
- const albumId=$("uploadAlbum").value,files=[...$("mediaFiles").files];
- if(!albumId){status("uploadStatus","Сначала выбери альбом.");return}
- if(!files.length){status("uploadStatus","Выбери хотя бы один файл.");return}
- $("uploadButton").disabled=true;
+async function upload(){
+ const albumId=$("uploadAlbum").value,files=[...$("files").files],a=albums.find(x=>x.id===albumId);
+ if(!a||!own(a)){say("uploadStatus","Выбери свой альбом.");return}
+ if(!files.length){say("uploadStatus","Выбери файлы.");return}
+ $("uploadFiles").disabled=true;
  try{
-  const album=albums.find(a=>a.id===albumId);let done=0;
-  for(const file of files){
-   if(!ALLOWED_TYPES.has(file.type))throw new Error(file.name+": неподдерживаемый формат.");
-   if(file.size>MAX_FILE_SIZE)throw new Error(file.name+": размер больше 50 МБ.");
-   const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
-   const path="albums/"+album.id+"/"+crypto.randomUUID()+"."+ext;
-   const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+  let done=0;
+  for(const f of files){
+   if(!ALLOWED.includes(f.type))throw Error(f.name+": неподдерживаемый тип файла.");
+   if(f.size>MAX)throw Error(f.name+": файл больше 50 МБ.");
+   const ext=(f.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"")||"file";
+   const path="users/"+user.id+"/albums/"+a.id+"/"+crypto.randomUUID()+"."+ext;
+   const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"3600"});
    if(up.error)throw up.error;
-   const ins=await db.from("portfolio_media").insert({storage_path:path,album_id:albumId,content_type:file.type});
+   const ins=await db.from("portfolio_media").insert({storage_path:path,album_id:a.id,content_type:f.type,owner_id:user.id});
    if(ins.error){await db.storage.from(BUCKET).remove([path]);throw ins.error}
-   done++;status("uploadStatus","Загружено: "+done+" из "+files.length);
+   done++;say("uploadStatus","Опубликовано "+done+" из "+files.length);
   }
-  $("mediaFiles").value="";status("uploadStatus","Готово! Загружено файлов: "+done);await loadAll();
- }catch(e){status("uploadStatus","Ошибка загрузки: "+e.message)}
- finally{$("uploadButton").disabled=false}
+  $("files").value="";say("uploadStatus","Готово! Материалы видны всем.");await load();page("profilePage");
+ }catch(e){say("uploadStatus","Ошибка: "+e.message)}
+ finally{$("uploadFiles").disabled=false}
 }
-async function deleteMedia(item,button){
- if(!confirm("Удалить этот файл без возможности восстановления?"))return;
- button.disabled=true;
- try{const rm=await db.storage.from(BUCKET).remove([item.storage_path]);if(rm.error)throw rm.error;
-  const del=await db.from("portfolio_media").delete().eq("id",item.id);if(del.error)throw del.error;await loadAll();
- }catch(e){alert("Не удалось удалить файл: "+e.message);button.disabled=false}
-}
-async function moveMedia(item,albumId){
- try{const {error}=await db.from("portfolio_media").update({album_id:albumId}).eq("id",item.id);if(error)throw error;await loadAll()}
- catch(e){alert("Не удалось переместить файл: "+e.message);await loadAll()}
-}
-async function deleteAlbum(album,button){
- if(mediaItems.some(m=>m.album_id===album.id)){alert("Сначала удали или перенеси все файлы из этого альбома.");return}
- if(!confirm('Удалить альбом "'+album.name+'"?'))return;
- button.disabled=true;
- try{const {error}=await db.from("portfolio_albums").delete().eq("id",album.id);if(error)throw error;await loadAll()}
- catch(e){alert("Не удалось удалить альбом: "+e.message);button.disabled=false}
-}
-async function importOldFiles(){
- const albumId=$("uploadAlbum").value;
- if(!albumId){status("uploadStatus","Сначала выбери альбом, в который добавить старые фотографии.");return}
- $("importButton").disabled=true;status("uploadStatus","Проверяем старые файлы в корне Storage...");
+async function deleteMedia(m,b){
+ if(!confirm("Удалить этот файл?"))return;b.disabled=true;
  try{
-  const {data,error}=await db.storage.from(BUCKET).list("",{limit:1000,sortBy:{column:"created_at",order:"desc"}});
-  if(error)throw error;
-  const known=new Set(mediaItems.map(m=>m.storage_path));
-  const old=(data||[]).filter(f=>f.id&&f.name&&!known.has(f.name));
-  if(!old.length){status("uploadStatus","Новых старых файлов в корне Storage не найдено.");return}
-  let count=0;
-  for(const f of old){
-   const type=f.metadata?.mimetype||"application/octet-stream";
-   if(!ALLOWED_TYPES.has(type))continue;
-   const {error:insertError}=await db.from("portfolio_media").insert({storage_path:f.name,album_id:albumId,content_type:type});
-   if(insertError)throw insertError;count++;
-  }
-  status("uploadStatus","Подключено старых файлов в выбранный альбом: "+count);
-  await loadAll();
- }catch(e){status("uploadStatus","Не удалось подключить старые файлы: "+e.message)}
- finally{$("importButton").disabled=false}
+  const {error:de}=await db.from("portfolio_media").delete().eq("id",m.id);if(de)throw de;
+  const {error:se}=await db.storage.from(BUCKET).remove([m.storage_path]);if(se)console.warn("Storage cleanup:",se.message);
+  await load();if(activeAlbum){const a=albums.find(x=>x.id===activeAlbum.id);if(a)openAlbum(a,false)}
+ }catch(e){alert("Не удалось удалить: "+e.message);b.disabled=false}
 }
-$("loginButton").addEventListener("click",login);$("logoutButton").addEventListener("click",logout);
-$("createAlbumButton").addEventListener("click",createAlbum);$("uploadButton").addEventListener("click",uploadFiles);
-$("backButton").addEventListener("click",()=>{history.pushState(null,"",location.pathname);showAlbums()});
-$("closeLightbox").addEventListener("click",closeLightbox);$("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))closeLightbox()});
-$("importButton").addEventListener("click",importOldFiles);
-$("homeLink").addEventListener("click",e=>{e.preventDefault();history.pushState(null,"",location.pathname);showAlbums();window.scrollTo({top:0,behavior:"smooth"})});
-window.addEventListener("popstate",()=>{const slug=new URLSearchParams(location.search).get("album");const a=albums.find(x=>x.slug===slug);if(a)openAlbum(a,false);else showAlbums()});
-db.auth.onAuthStateChange(()=>{queueMicrotask(async()=>{try{await refreshAuth();await loadAll()}catch(e){status("albumsStatus",e.message)}})});
-(async()=>{try{await refreshAuth();await loadAll()}catch(e){status("albumsStatus","Ошибка подключения: "+e.message)}})();
+async function logout(){await db.auth.signOut();await syncUser();await load();page("feedPage")}
+$("feedNav").onclick=()=>{history.pushState(null,"",location.pathname);page("feedPage");window.scrollTo(0,0)};
+$("profileNav").onclick=()=>{page(user?"profilePage":"accountPage")};
+$("accountNav").onclick=()=>page("accountPage");
+$("homeLink").onclick=e=>{e.preventDefault();history.pushState(null,"",location.pathname);page("feedPage");window.scrollTo(0,0)};
+$("backFeed").onclick=()=>{history.pushState(null,"",location.pathname);page("feedPage")};
+$("signUp").onclick=()=>signUp().catch(e=>say("authStatus",e.message));
+$("signIn").onclick=()=>signIn().catch(e=>say("authStatus",e.message));
+$("createAlbum").onclick=()=>createAlbum().catch(e=>say("createStatus",e.message));
+$("uploadFiles").onclick=()=>upload();
+$("logout").onclick=()=>logout();
+$("copyLink").onclick=async()=>{
+ if(!activeAlbum)return;const u=new URL(location.href);u.searchParams.set("album",activeAlbum.slug);
+ try{await navigator.clipboard.writeText(u.href);say("copyStatus","Ссылка скопирована!")}
+ catch{say("copyStatus","Скопируй адрес из адресной строки: "+u.href)}
+};
+db.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncUser();await load()}catch(e){say("feedStatus",e.message)}},0)});
+window.addEventListener("popstate",()=>{const slug=new URLSearchParams(location.search).get("album"),a=albums.find(x=>x.slug===slug);if(a)openAlbum(a,false);else page("feedPage")});
+try{await syncUser();await load()}catch(e){say("feedStatus","Ошибка загрузки: "+e.message)}
 })();
 </script>
-</body>
-</html>
+</body></html>
