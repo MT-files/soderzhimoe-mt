@@ -255,7 +255,7 @@ async function uploadFiles(){
    if(!ALLOWED_TYPES.has(file.type))throw new Error(file.name+": неподдерживаемый формат.");
    if(file.size>MAX_FILE_SIZE)throw new Error(file.name+": размер больше 50 МБ.");
    const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
-   const path="albums/"+album.slug+"/"+crypto.randomUUID()+"."+ext;
+   const path="albums/"+album.id+"/"+crypto.randomUUID()+"."+ext;
    const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
    if(up.error)throw up.error;
    const ins=await db.from("portfolio_media").insert({storage_path:path,album_id:albumId,content_type:file.type});
