@@ -85,23 +85,72 @@ function renderProfile(){
  const sel=$("uploadAlbum");sel.replaceChildren(new Option("Выбери свой альбом",""));
  mine.forEach(a=>sel.add(new Option(a.name,a.id)));
 }
+
 function renderAlbum(a){
- activeAlbum=a;$("albumTitle").textContent=a.name;
+ activeAlbum=a;
+ $("albumTitle").textContent=a.name;
+
  const count=media.filter(m=>m.album_id===a.id).length;
  $("albumMeta").textContent=count+" файлов · "+(a.owner_email||"участник");
- const grid=$("albumPhotos");grid.replaceChildren();
+
+ // Кнопка удаления альбома
+ const oldDelete=$("deleteAlbumBtn");
+ if(oldDelete)oldDelete.remove();
+
+ if(own(a)){
+  const btn=document.createElement("button");
+  btn.id="deleteAlbumBtn";
+  btn.className="danger";
+  btn.textContent="Удалить альбом";
+  btn.onclick=()=>deleteAlbum(a,btn);
+  $("albumMeta").after(btn);
+ }
+
+ const grid=$("albumPhotos");
+ grid.replaceChildren();
  const list=media.filter(m=>m.album_id===a.id);
- if(!list.length)grid.innerHTML='<div class="empty">В альбоме пока нет фотографий.</div>';
+
+ if(!list.length){
+  grid.innerHTML='<div class="empty">В альбоме пока нет фотографий.</div>';
+ }
+
  list.forEach(m=>{
-  const card=document.createElement("article");card.className="photo";
-  let el=document.createElement(video(m)?"video":"img");el.src=pub(m.storage_path);
-  if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true}else{el.alt=a.name;el.loading="lazy"}
-  card.append(el);
-  if(own(a)){
-   const actions=document.createElement("div");actions.className="actions";
-   const del=document.createElement("button");del.className="danger";del.textContent="Удалить файл";
-   del.onclick=()=>deleteMedia(m,del);actions.append(del);card.append(actions);
+  const card=document.createElement("article");
+  card.className="photo";
+
+  let el=document.createElement(video(m)?"video":"img");
+  el.src=pub(m.storage_path);
+
+  if(video(m)){
+   el.controls=true;
+   el.preload="metadata";
+   el.playsInline=true;
+  }else{
+   el.alt=a.name;
+   el.loading="lazy";
   }
+
+  card.append(el);
+
+  if(own(a)){
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="Удалить файл";
+   del.onclick=()=>deleteMedia(m,del);
+
+   actions.append(del);
+   card.append(actions);
+  }
+
+  grid.append(card);
+ });
+
+ page("albumPage");
+}
+
   grid.append(card);
  });
  page("albumPage");
