@@ -51,11 +51,11 @@ button:disabled{opacity:.5;cursor:wait}input,select{background:#111318;color:var
 <script>
 (async()=>{
 "use strict";
-const URL="https://yvaumwkqsmqapkauiltl.supabase.co";
+const SUPABASE_URL="https://yvaumwkqsmqapkauiltl.supabase.co";
 const KEY="sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
 const BUCKET="Media",ADMIN_ID="1f8fa212-1d70-4a85-a97f-d6d323dae662";
 const MAX=50*1024*1024,ALLOWED=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
-const $=id=>document.getElementById(id),db=window.supabase?.createClient(URL,KEY);
+const $=id=>document.getElementById(id),db=window.supabase?.createClient(SUPABASE_URL,KEY);
 if(!db){$("feedStatus").textContent="Не загрузилась библиотека Supabase. Обнови страницу или проверь подключение.";return}
 let user=null,albums=[],media=[],activeAlbum=null;
 const isAdmin=()=>user?.id===ADMIN_ID;
@@ -188,9 +188,32 @@ $("createAlbum").onclick=()=>createAlbum().catch(e=>say("createStatus",e.message
 $("uploadFiles").onclick=()=>upload();
 $("logout").onclick=()=>logout();
 $("copyLink").onclick=async()=>{
- if(!activeAlbum)return;const u=new URL(location.href);u.searchParams.set("album",activeAlbum.slug);
- try{await navigator.clipboard.writeText(u.href);say("copyStatus","Ссылка скопирована!")}
- catch{say("copyStatus","Скопируй адрес из адресной строки: "+u.href)}
+ if(!activeAlbum){say("copyStatus","Сначала открой альбом.");return}
+ const u=new URL(location.href);
+ u.searchParams.set("album",activeAlbum.slug);
+ const link=u.href;
+ try{
+  if(navigator.clipboard && window.isSecureContext){
+   await navigator.clipboard.writeText(link);
+   say("copyStatus","Ссылка скопирована!");
+   return;
+  }
+ }catch(err){}
+ try{
+  const area=document.createElement("textarea");
+  area.value=link; area.setAttribute("readonly","");
+  area.style.position="fixed"; area.style.opacity="0";
+  document.body.appendChild(area); area.select();
+  area.setSelectionRange(0,area.value.length);
+  const copied=document.execCommand("copy");
+  area.remove();
+  if(copied){say("copyStatus","Ссылка скопирована!");return}
+ }catch(err){}
+ const field=document.createElement("input");
+ field.type="text"; field.value=link; field.readOnly=true;
+ field.style.width="100%"; field.style.marginTop="8px";
+ $("copyStatus").replaceChildren(document.createTextNode("Скопируй ссылку вручную: "),field);
+ field.focus(); field.select();
 };
 db.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncUser();await load()}catch(e){say("feedStatus",e.message)}},0)});
 window.addEventListener("popstate",()=>{const slug=new URLSearchParams(location.search).get("album"),a=albums.find(x=>x.slug===slug);if(a)openAlbum(a,false);else page("feedPage")});
