@@ -1,85 +1,229 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#0b0b12">
 <title>Содержимое МТ — фотосообщество</title>
 <style>
-:root{--bg:#101114;--panel:#191b20;--line:#30343d;--text:#f4f2ee;--muted:#a4a6ad;--accent:#c6a77b}
+:root{
+ --bg:#0b0b12;
+ --panel:#151522;
+ --panel2:#1d1c30;
+ --line:#292941;
+ --text:#f5f4ff;
+ --muted:#9999b5;
+ --accent:#a78bfa;
+ --blue:#6d8cff;
+ --gradient:linear-gradient(110deg,#a78bfa,#648cff);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#101114ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-nav,main{max-width:1180px;margin:auto;padding-left:22px;padding-right:22px}
-nav{min-height:66px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-a{color:var(--accent)}
-.logo{font-size:20px;font-weight:700;color:var(--text);text-decoration:none;margin-right:auto}
-.logo span{color:var(--accent)}
-.navbtn{background:none;border:0;color:var(--muted);padding:9px 3px;cursor:pointer}
-.navbtn:hover{color:var(--accent)}
-main{padding-top:30px;padding-bottom:60px}
-.hero{padding:55px 0 42px}
-.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
-h1,h2,h3{font-family:Georgia,serif;font-weight:400}
-h1{font-size:clamp(40px,7vw,74px);line-height:1.04;margin:17px 0;max-width:780px}
-h2{font-size:clamp(28px,4vw,40px);margin:7px 0 10px}
-h3{font-size:23px;margin:0 0 8px}
-p{line-height:1.65}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 15% 0%,#27204b55,transparent 38%),
+ radial-gradient(ellipse at 90% 15%,#192b5940,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font:15px Inter,system-ui,-apple-system,Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ position:sticky;top:0;z-index:20;
+ background:#0b0b12eF;
+ border-bottom:1px solid #ffffff12;
+ backdrop-filter:blur(20px);
+}
+nav{
+ max-width:1400px;margin:auto;padding:0 25px;
+ min-height:75px;display:flex;align-items:center;
+ gap:12px;flex-wrap:wrap;
+}
+.logo{
+ font-size:22px;font-weight:900;letter-spacing:-1px;
+ color:white;text-decoration:none;margin-right:auto;
+}
+.logo span{
+ background:var(--gradient);
+ background-clip:text;-webkit-background-clip:text;
+ color:transparent;
+}
+.navbtn{
+ background:transparent;border:1px solid transparent;
+ color:var(--muted);padding:11px 15px;
+ border-radius:12px;cursor:pointer;font-size:13px;
+ font-weight:700;box-shadow:none;
+}
+.navbtn:hover{color:white;background:#ffffff0d;border-color:#ffffff15}
+main{
+ max-width:1400px;margin:auto;
+ padding:25px 25px 80px;min-height:75vh;
+}
+.hero{
+ position:relative;overflow:hidden;
+ padding:65px 40px;margin:12px 0 42px;
+ border:1px solid #ffffff15;border-radius:26px;
+ background:
+ radial-gradient(circle at 85% 20%,#8b5cf633,transparent 30%),
+ radial-gradient(circle at 70% 100%,#477cff30,transparent 35%),
+ linear-gradient(130deg,#19182b,#111321 65%,#17182b);
+}
+.hero:after{
+ content:"МТ";position:absolute;right:7%;top:50%;
+ transform:translateY(-50%) rotate(-9deg);
+ font-size:clamp(110px,20vw,230px);
+ font-weight:950;color:#ffffff08;pointer-events:none;
+}
+.eyebrow{
+ position:relative;z-index:1;font-size:11px;
+ letter-spacing:.2em;color:#b6a1ff;
+ text-transform:uppercase;font-weight:800;
+}
+h1,h2,h3{font-weight:850;letter-spacing:-1px}
+h1{font-size:clamp(40px,7vw,76px);line-height:1.03;margin:19px 0;max-width:780px}
+h2{font-size:clamp(27px,4vw,39px);margin:9px 0 12px}
+h3{font-size:19px;margin:0 0 8px}
+p{line-height:1.7}
+.hero p{position:relative;z-index:1;max-width:580px;font-size:16px}
 .muted,.status{color:var(--muted)}
-.section{margin:30px 0 50px}
-.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;min-width:0}
-.card:hover{border-color:var(--accent)}
-.cover{height:240px;background:#24262c;display:grid;place-items:center;overflow:hidden;color:#777}
-.cover img{width:100%;height:100%;object-fit:cover}
-.info{padding:15px}
+.section{margin:35px 0 55px}
+.sectionhead{
+ display:flex;justify-content:space-between;
+ align-items:end;gap:15px;margin-bottom:24px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:20px;
+}
+.card{
+ background:linear-gradient(145deg,#1a1a2a,#13131f);
+ border:1px solid #ffffff12;border-radius:18px;
+ overflow:hidden;cursor:pointer;min-width:0;
+ transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.card:hover{
+ transform:translateY(-5px);border-color:#a78bfa88;
+ box-shadow:0 15px 40px #0006;
+}
+.cover{
+ height:245px;background:radial-gradient(circle,#343052,#1c1c2b);
+ display:grid;place-items:center;overflow:hidden;color:#a78bfa;
+ font-size:45px;
+}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .cover img{transform:scale(1.045)}
+.info{padding:18px}
+.info h3{overflow-wrap:anywhere}
 .info p{font-size:13px;color:var(--muted);margin:0}
-button,.button{border:1px solid #8e795b;background:var(--accent);color:#171717;padding:10px 14px;border-radius:5px;font-weight:600;cursor:pointer;font-size:13px}
-button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
-button.danger{background:transparent;color:#ffaaaa;border-color:#754444}
-button:disabled{opacity:.5;cursor:wait}
-input,select{background:#111318;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:12px;min-width:0;font:inherit}
+button,.button{
+ border:1px solid transparent;background:var(--gradient);
+ color:white;padding:11px 17px;border-radius:11px;
+ font-weight:750;cursor:pointer;font-size:13px;
+ transition:.18s;box-shadow:0 5px 18px #7961df22;
+}
+button:hover,.button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+button.secondary{
+ background:#ffffff0a;color:var(--text);
+ border-color:#ffffff20;box-shadow:none;
+}
+button.danger{
+ background:#ff526d12;color:#ff91a4;
+ border-color:#ff526d44;box-shadow:none;
+}
+input,select{
+ background:#10101b;color:var(--text);
+ border:1px solid #ffffff1b;border-radius:11px;
+ padding:13px 15px;min-width:0;font:inherit;outline:none;
+}
+input:focus,select:focus{
+ border-color:var(--accent);box-shadow:0 0 0 3px #a78bfa20;
+}
 input[type=file]{width:100%}
-.panel{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:24px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+input::placeholder{color:#77778f}
+.panel{
+ padding:26px;background:linear-gradient(145deg,#1a1a2a,#141420);
+ border:1px solid #ffffff15;border-radius:19px;
+ margin:24px 0;box-shadow:0 12px 40px #0002;
+}
+.panel h3:not(:first-child){margin-top:27px}
+.row{display:flex;gap:11px;flex-wrap:wrap;margin:14px 0}
 .row input,.row select{flex:1 1 190px}
 .hidden{display:none!important}
-.photos{columns:3 230px;column-gap:14px}
-.photo{break-inside:avoid;background:var(--panel);margin:0 0 14px;border-radius:6px;overflow:hidden}
+.photos{columns:3 230px;column-gap:17px}
+.photo{
+ break-inside:avoid;background:#171725;
+ border:1px solid #ffffff12;margin:0 0 17px;
+ border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #0003;
+}
 .photo img,.photo video{width:100%;height:auto;display:block}
-.photo .actions{padding:9px;display:flex;gap:7px;flex-wrap:wrap}
-.back{margin:0 0 22px;background:transparent;color:var(--accent);border:0;padding:0}
-.empty{padding:30px;border:1px dashed var(--line);color:var(--muted);text-align:center;border-radius:7px}
+.photo .actions{padding:11px;display:flex;gap:8px;flex-wrap:wrap}
+.back{
+ margin:0 0 22px;background:transparent;
+ color:#b9a5ff;border:0;padding:8px 0;box-shadow:none;
+}
+.back:hover{background:transparent;box-shadow:none}
+.empty{
+ padding:42px 25px;border:1px dashed #ffffff2b;
+ background:#ffffff05;color:var(--muted);
+ text-align:center;border-radius:17px;grid-column:1/-1;
+}
 .status{min-height:20px;font-size:13px}
-footer{text-align:center;border-top:1px solid var(--line);padding:28px;color:#777}
-@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:200px}}
-@media(max-width:520px){nav,main{padding-left:15px;padding-right:15px}.grid{grid-template-columns:1fr}.cover{height:245px}.hero{padding-top:35px}.sectionhead{display:block}}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}
+footer{
+ text-align:center;border-top:1px solid #ffffff12;
+ padding:30px;color:#77778f;background:#0a0a10;font-size:13px;
+}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:50px 30px}
+ .cover{height:210px}
+}
+@media(max-width:560px){
+ nav{padding:0 15px;gap:5px}
+ nav .logo{width:100%;margin:8px 0 2px}
+ .navbtn{padding:9px 10px;font-size:12px}
+ main{padding:20px 15px 60px}
+ .grid{grid-template-columns:1fr;gap:15px}
+ .cover{height:245px}
+ .hero{padding:40px 22px;border-radius:20px}
+ .hero:after{right:2%;font-size:110px}
+ .hero p{font-size:14px}
+ .sectionhead{display:block}
+ .panel{padding:19px}
+ .photos{columns:2 145px;column-gap:10px}
+ .photo{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
 <header>
 <nav>
 <a class="logo" href="#" id="homeLink">Содержимое <span>МТ</span></a>
-<button class="navbtn" id="feedNav">Общая галерея</button>
-<button class="navbtn" id="profileNav">Мой профиль</button>
+<button class="navbtn" id="feedNav">✦ Галерея</button>
+<button class="navbtn" id="profileNav">Профиль</button>
 <button class="navbtn" id="accountNav">Войти / регистрация</button>
 </nav>
 </header>
 
 <main>
 <section class="hero" id="hero">
-<div class="eyebrow">ФОТОСООБЩЕСТВО</div>
-<h1>Истории в фотографиях.</h1>
-<p class="muted">Публикуй свои альбомы, открывай чужие и делись отдельными ссылками.</p>
+<div class="eyebrow">ТВОЁ ТВОРЧЕСКОЕ ПРОСТРАНСТВО</div>
+<h1>Покажи миру свой взгляд.</h1>
+<p class="muted">Фотографии, видео и истории участников сообщества. Создавай альбомы и делись моментами.</p>
 </section>
 
 <section id="feedPage" class="section">
 <div class="sectionhead">
 <div>
-<div class="eyebrow">ДЛЯ ВСЕХ</div>
+<div class="eyebrow">ОТКРЫВАЙ НОВОЕ</div>
 <h2>Общая галерея</h2>
-<p class="muted">Публичные альбомы участников сообщества.</p>
+<p class="muted">Публичные альбомы сообщества.</p>
 </div>
 </div>
 <div id="feedStatus" class="status"></div>
@@ -87,43 +231,47 @@ footer{text-align:center;border-top:1px solid var(--line);padding:28px;color:#77
 </section>
 
 <section id="profilePage" class="section hidden">
-<div class="eyebrow">ЛИЧНЫЙ РАЗДЕЛ</div>
+<div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div>
 <h2 id="profileTitle">Мой профиль</h2>
 <p id="profileEmail" class="muted"></p>
 <div id="profileAlbums" class="grid"></div>
 
 <div id="profileTools" class="panel hidden">
-<h3>Создать альбом</h3>
+<h3>＋ Создать альбом</h3>
 <div class="row">
 <input id="albumName" maxlength="60" placeholder="Название альбома">
-<button id="createAlbum">Создать</button>
+<button id="createAlbum">Создать альбом</button>
 </div>
 <p id="createStatus" class="status"></p>
 
-<h3>Загрузить фото или видео</h3>
+<hr>
+<h3>↑ Загрузить фото или видео</h3>
 <div class="row">
 <select id="uploadAlbum"><option value="">Выбери свой альбом</option></select>
 <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
 </div>
-<div class="row"><button id="uploadFiles">Опубликовать</button></div>
+<div class="row"><button id="uploadFiles">Опубликовать материалы</button></div>
 <p id="uploadStatus" class="status"></p>
 
 <div id="adminTools" class="hidden">
 <hr>
 <h3>Управление сообществом</h3>
-<p class="muted">Администратор может удалять публикации участников.</p>
+<p class="muted">Администратор может управлять альбомами участников.</p>
 </div>
-<button class="secondary" id="logout">Выйти</button>
+<button class="secondary" id="logout">Выйти из аккаунта</button>
 </div>
 
 <div id="profileLoginHint" class="panel">
-Войди или зарегистрируйся, чтобы создать профиль и публиковать свои альбомы.
+<h3>Присоединяйся к сообществу</h3>
+<p class="muted">Войди или зарегистрируйся, чтобы создавать альбомы и публиковать свои фотографии.</p>
+<button onclick="document.getElementById('accountNav').click()">Войти в аккаунт</button>
 </div>
 </section>
 
 <section id="accountPage" class="section hidden">
-<div class="eyebrow">УЧАСТИЕ</div>
-<h2>Аккаунт</h2>
+<div class="eyebrow">ТВОЙ АККАУНТ</div>
+<h2>Добро пожаловать!</h2>
+<p class="muted">Войди или создай новый аккаунт сообщества.</p>
 <div class="panel">
 <div class="row">
 <input id="email" type="email" autocomplete="email" placeholder="Email">
@@ -138,19 +286,19 @@ footer{text-align:center;border-top:1px solid var(--line);padding:28px;color:#77
 </section>
 
 <section id="albumPage" class="section hidden">
-<button class="back" id="backFeed">← К общей галерее</button>
+<button class="back" id="backFeed">← Назад к галерее</button>
 <div class="eyebrow">ПУБЛИЧНЫЙ АЛЬБОМ</div>
 <h2 id="albumTitle"></h2>
 <p id="albumMeta" class="muted"></p>
 <div class="row">
-<button class="secondary" id="copyLink">Скопировать ссылку</button>
+<button class="secondary" id="copyLink">↗ Скопировать ссылку</button>
 <span id="copyStatus" class="status"></span>
 </div>
 <div id="albumPhotos" class="photos"></div>
 </section>
 </main>
 
-<footer>© 2026 Содержимое МТ · Фотосообщество</footer>
+<footer>© 2026 Содержимое МТ · Творческое пространство сообщества</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -204,7 +352,7 @@ function albumCard(a){
   img.loading="lazy";
   cover.append(img);
  }else{
-  cover.textContent="✳";
+  cover.textContent="✦";
  }
 
  const info=document.createElement("div");
@@ -240,7 +388,10 @@ function renderFeed(){
  g.replaceChildren();
 
  if(!albums.length){
-  g.innerHTML='<div class="empty">Пока нет опубликованных альбомов.</div>';
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Пока нет опубликованных альбомов. Будь первым!";
+  g.append(empty);
   return;
  }
 
@@ -260,7 +411,10 @@ function renderProfile(){
  const mine=albums.filter(own);
 
  if(!mine.length){
-  g.innerHTML='<div class="empty">У тебя пока нет альбомов. Создай первый ниже.</div>';
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="У тебя пока нет альбомов. Создай первый ниже.";
+  g.append(empty);
  }else{
   mine.forEach(a=>g.append(albumCard(a)));
  }
@@ -296,7 +450,10 @@ function renderAlbum(a){
  const list=media.filter(m=>m.album_id===a.id);
 
  if(!list.length){
-  grid.innerHTML='<div class="empty">В альбоме пока нет фотографий.</div>';
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="В альбоме пока нет фотографий.";
+  grid.append(empty);
  }
 
  list.forEach(m=>{
@@ -380,7 +537,7 @@ async function syncUser(){
 
  user=data.session?.user||null;
 
- $("accountNav").textContent=user?"Аккаунт / вход":"Войти / регистрация";
+ $("accountNav").textContent=user?"Аккаунт":"Войти / регистрация";
  $("profileNav").textContent=user?"Мой профиль":"Профиль";
 }
 
@@ -450,7 +607,7 @@ async function createAlbum(){
  }
 
  $("albumName").value="";
- say("createStatus","Альбом опубликован в общей галерее.");
+ say("createStatus","Альбом опубликован!");
  await load();
  page("profilePage");
 }
@@ -505,7 +662,7 @@ async function upload(){
   }
 
   $("files").value="";
-  say("uploadStatus","Готово! Материалы видны всем.");
+  say("uploadStatus","Готово! Материалы опубликованы.");
   await load();
   page("profilePage");
 
@@ -639,38 +796,21 @@ $("copyLink").onclick=async()=>{
   }
  }catch(err){}
 
- try{
-  const area=document.createElement("textarea");
-  area.value=link;
-  area.setAttribute("readonly","");
-  area.style.position="fixed";
-  area.style.opacity="0";
-  document.body.appendChild(area);
-  area.select();
-  area.setSelectionRange(0,area.value.length);
-  const copied=document.execCommand("copy");
-  area.remove();
+ const area=document.createElement("textarea");
+ area.value=link;
+ area.style.position="fixed";
+ area.style.opacity="0";
+ document.body.appendChild(area);
+ area.select();
 
-  if(copied){
-   say("copyStatus","Ссылка скопирована!");
-   return;
-  }
- }catch(err){}
+ const copied=document.execCommand("copy");
+ area.remove();
 
- const field=document.createElement("input");
- field.type="text";
- field.value=link;
- field.readOnly=true;
- field.style.width="100%";
- field.style.marginTop="8px";
-
- $("copyStatus").replaceChildren(
-  document.createTextNode("Скопируй ссылку вручную: "),
-  field
- );
-
- field.focus();
- field.select();
+ if(copied){
+  say("copyStatus","Ссылка скопирована!");
+ }else{
+  say("copyStatus","Ссылка: "+link);
+ }
 };
 
 db.auth.onAuthStateChange(()=>{
