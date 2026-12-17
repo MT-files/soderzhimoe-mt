@@ -120,9 +120,18 @@ async function load(){
  else page("feedPage");
 }
 async function syncUser(){
- const {data,error}=await db.auth.getUser();if(error)throw error;user=data.user||null;
- $("accountNav").textContent=user?"Аккаунт / вход":"Войти / регистрация";
- $("profileNav").textContent=user?"Мой профиль":"Профиль";
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+
+  user=data.session?.user||null;
+
+  $("accountNav").textContent=user
+    ?"Аккаунт / вход"
+    :"Войти / регистрация";
+
+  $("profileNav").textContent=user
+    ?"Мой профиль"
+    :"Профиль";
 }
 async function signUp(){
  const email=$("email").value.trim(),password=$("password").value;
