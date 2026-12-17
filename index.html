@@ -5,6 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Содержимое МТ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Содержимое МТ — фотосообщество</title>
 <style>
 :root{
@@ -234,6 +241,39 @@ footer{
 #viewerZoomValue{min-width:48px;text-align:center;color:#fff;font-size:12px}
 .viewer-hint{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;color:#ffffffa8;font-size:11px;pointer-events:none}
 
+
+/* PWA и мобильное приложение */
+.install-app-btn{white-space:nowrap}
+.mobile-dock{display:none}
+@media(max-width:560px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{padding-top:env(safe-area-inset-top)}
+  nav:not(.mobile-dock){min-height:62px}
+  nav:not(.mobile-dock) .logo{width:auto;margin:8px 0;font-size:19px}
+  nav:not(.mobile-dock) .navbtn{display:none}
+  .mobile-dock{
+    position:fixed;display:flex;z-index:1000;
+    left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));
+    min-height:62px;padding:6px;
+    background:rgba(22,21,36,.94);
+    border:1px solid #ffffff20;border-radius:19px;
+    backdrop-filter:blur(22px);
+    box-shadow:0 10px 35px #0009;
+    justify-content:space-around;gap:5px
+  }
+  .dock-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:5px 8px;background:transparent;border:0;box-shadow:none;
+    color:var(--muted);border-radius:13px
+  }
+  .dock-btn span{font-size:20px;line-height:1.1}
+  .dock-btn small{font-size:10px;font-weight:750}
+  .dock-btn.active{color:#fff;background:linear-gradient(130deg,#a78bfa33,#648cff2b)}
+  .dock-btn:hover{transform:none;filter:none}
+  main{padding-bottom:25px}
+}
+@media(min-width:561px){.mobile-dock{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -243,8 +283,15 @@ footer{
 <button class="navbtn" id="feedNav">✦ Галерея</button>
 <button class="navbtn" id="profileNav">Профиль</button>
 <button class="navbtn" id="accountNav">Войти / регистрация</button>
+<button class="navbtn install-app-btn hidden" id="installAppBtn">Установить приложение</button>
 </nav>
 </header>
+
+<nav class="mobile-dock" aria-label="Основная навигация">
+  <button type="button" id="mobileFeedNav" class="dock-btn active"><span>✦</span><small>Галерея</small></button>
+  <button type="button" id="mobileProfileNav" class="dock-btn"><span>◉</span><small>Профиль</small></button>
+  <button type="button" id="mobileAccountNav" class="dock-btn"><span>⌁</span><small>Аккаунт</small></button>
+</nav>
 
 <main>
 <section class="hero" id="hero">
@@ -354,6 +401,10 @@ footer{
 (async()=>{
 "use strict";
 
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA service worker:",err));
+}
+
 const SUPABASE_URL="https://yvaumwkqsmqapkauiltl.supabase.co";
 const KEY="sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
 const BUCKET="Media";
@@ -375,7 +426,44 @@ const isAdmin=()=>user?.id===ADMIN_ID;
 const say=(id,msg)=>$(id).textContent=msg;
 const slugify=s=>s.toLowerCase().trim().normalize("NFKC").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"").slice(0,48)||"album";
 const pub=path=>db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+
 const video=m=>(m.content_type||"").startsWith("video/");
+
+/* Установка сайта как Android-приложения (PWA) */
+let installPrompt=null;
+const installButton=$("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ installPrompt=event;
+ installButton?.classList.remove("hidden");
+});
+window.addEventListener("appinstalled",()=>{
+ installPrompt=null;
+ installButton?.classList.add("hidden");
+});
+if(installButton){
+ installButton.addEventListener("click",async()=>{
+  if(!installPrompt){
+   say("feedStatus","Если кнопка установки недоступна: открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».");
+   return;
+  }
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+  installButton.classList.add("hidden");
+ });
+}
+
+/* Нижняя навигация на телефоне */
+function setDockActive(which){
+ ["mobileFeedNav","mobileProfileNav","mobileAccountNav"].forEach(id=>{
+  $(id)?.classList.toggle("active",id===which);
+ });
+}
+$("mobileFeedNav")?.addEventListener("click",()=>$("feedNav").click());
+$("mobileProfileNav")?.addEventListener("click",()=>$("profileNav").click());
+$("mobileAccountNav")?.addEventListener("click",()=>$("accountNav").click());
+
 
 
 function page(which){
