@@ -350,65 +350,86 @@ document.querySelectorAll(".reveal").forEach(element => {
 </script>
 
 <section id="gallery">
-  <h2>���������� � �����</h2>
-  <p>������� ����������</p>
+  <h2>Фотографии и видео</h2>
+  <p>Галерея материалов</p>
 
   <div id="adminLogin">
-    <input id="email" type="email" placeholder="Email ��������������">
-    <input id="password" type="password" placeholder="������">
-    <button onclick="login()">�����</button>
-    <p id="status"></p>
+    <input id="email" type="email" placeholder="Email администратора" autocomplete="username">
+    <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button id="loginButton" type="button" onclick="login()">Войти</button>
+    <p id="status" role="status" aria-live="polite"></p>
   </div>
 
   <div id="adminPanel" hidden>
-    <h3>������ ��������������</h3>
-    <input id="mediaFile" type="file" accept="image/*,video/*">
-    <button onclick="uploadMedia()">���������</button>
-    <button onclick="logout()">�����</button>
-    <p id="uploadStatus"></p>
+    <h3>Панель администратора</h3>
+    <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+    <button id="uploadButton" type="button" onclick="uploadMedia()">Загрузить</button>
+    <button type="button" onclick="logout()">Выйти</button>
+    <p id="uploadStatus" role="status" aria-live="polite"></p>
   </div>
 
+  <div id="galleryStatus" role="status" aria-live="polite"></div>
   <div id="mediaGallery" class="media-grid"></div>
 </section>
 
 <style>
 #gallery {
-  padding: 35px 16px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 45px 18px;
   color: white;
   text-align: center;
+  scroll-margin-top: 80px;
 }
+#gallery h2 { font-size: 27px; margin-bottom: 12px; }
+#gallery > p { color: #8e9bb0; margin-bottom: 22px; }
 #gallery input {
   display: block;
-  max-width: 100%;
+  width: min(100%, 360px);
   margin: 12px auto;
   padding: 12px;
+  border: 1px solid #283449;
   border-radius: 9px;
+  background: #151c29;
+  color: white;
 }
 #gallery button {
   padding: 11px 18px;
   margin: 6px;
   border: 0;
   border-radius: 9px;
-  background: #7657e8;
+  background: #367ff0;
   color: white;
+  cursor: pointer;
 }
+#gallery button:disabled { opacity: .6; cursor: wait; }
+#gallery button:hover:not(:disabled) { filter: brightness(1.12); }
+#gallery [role="status"] { color: #b7c1d3; margin: 10px 0; }
 .media-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 15px;
   margin-top: 25px;
 }
 .media-card {
-  background: #1b1b25;
+  min-width: 0;
+  overflow: hidden;
+  background: #151c29;
+  border: 1px solid #283449;
   padding: 10px;
   border-radius: 12px;
 }
 .media-card img, .media-card video {
+  display: block;
   width: 100%;
+  max-height: 360px;
+  object-fit: contain;
   border-radius: 9px;
+  background: #0b0e14;
 }
-.media-card button {
-  background: #b83245;
+.media-card .delete-button { background: #b83245; }
+@media (max-width: 600px) {
+  #gallery { padding-left: 12px; padding-right: 12px; }
 }
 </style>
 
@@ -417,138 +438,189 @@ document.querySelectorAll(".reveal").forEach(element => {
 const SUPABASE_URL = "https://yvaumwkqsmqapkauiltl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
 const BUCKET = "media";
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+const ALLOWED_TYPES = new Set([
+  "image/jpeg", "image/png", "image/webp", "image/gif",
+  "video/mp4", "video/webm", "video/quicktime"
+]);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const byId = (id) => document.getElementById(id);
+let galleryLoadId = 0;
+
+function setStatus(id, message) {
+  byId(id).textContent = message;
+}
 
 async function login() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-
-  const { error } = await db.auth.signInWithPassword({
-    email, password
-  });
-
-  document.getElementById("status").textContent =
-    error ? error.message : "���� ��������";
-
-  if (!error) updateAdmin();
+  const email = byId("email").value.trim();
+  const password = byId("password").value;
+  const button = byId("loginButton");
+  if (!email || !password) {
+    setStatus("status", "Введите email и пароль.");
+    return;
+  }
+  button.disabled = true;
+  setStatus("status", "Выполняется вход...");
+  try {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    byId("password").value = "";
+    setStatus("status", "Вход выполнен.");
+    await updateAdmin();
+    await loadMedia();
+  } catch (error) {
+    setStatus("status", `Не удалось войти: ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function logout() {
-  await db.auth.signOut();
-  updateAdmin();
+  try {
+    const { error } = await db.auth.signOut();
+    if (error) throw error;
+    setStatus("status", "Вы вышли из панели администратора.");
+    await updateAdmin();
+    await loadMedia();
+  } catch (error) {
+    setStatus("uploadStatus", `Не удалось выйти: ${error.message}`);
+  }
 }
 
 async function updateAdmin() {
-  const { data } = await db.auth.getSession();
-  const loggedIn = !!data.session;
+  const { data, error } = await db.auth.getSession();
+  if (error) {
+    setStatus("status", `Ошибка проверки входа: ${error.message}`);
+    return false;
+  }
+  const loggedIn = Boolean(data.session);
+  byId("adminLogin").hidden = loggedIn;
+  byId("adminPanel").hidden = !loggedIn;
+  return loggedIn;
+}
 
-  document.getElementById("adminLogin").hidden = loggedIn;
-  document.getElementById("adminPanel").hidden = !loggedIn;
+function makeStoragePath(file) {
+  const extension = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+  const safeExtension = /^[a-z0-9]{1,8}$/.test(extension) ? extension : "bin";
+  return `${crypto.randomUUID()}.${safeExtension}`;
 }
 
 async function uploadMedia() {
-  const file = document.getElementById("mediaFile").files[0];
-  const status = document.getElementById("uploadStatus");
-
+  const file = byId("mediaFile").files[0];
+  const button = byId("uploadButton");
   if (!file) {
-    status.textContent = "������� ������ ����";
+    setStatus("uploadStatus", "Сначала выберите файл.");
+    return;
+  }
+  if (!ALLOWED_TYPES.has(file.type)) {
+    setStatus("uploadStatus", "Разрешены JPG, PNG, WEBP, GIF, MP4, WEBM и MOV.");
+    return;
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    setStatus("uploadStatus", "Размер файла не должен превышать 50 МБ.");
     return;
   }
 
-  if (!file.type.startsWith("image/") &&
-      !file.type.startsWith("video/")) {
-    status.textContent = "����� ��������� ������ ���� � �����";
-    return;
+  button.disabled = true;
+  setStatus("uploadStatus", "Загрузка файла...");
+  try {
+    const path = makeStoragePath(file);
+    const { error } = await db.storage.from(BUCKET).upload(path, file, {
+      contentType: file.type,
+      cacheControl: "3600",
+      upsert: false
+    });
+    if (error) throw error;
+    byId("mediaFile").value = "";
+    setStatus("uploadStatus", "Файл успешно загружен.");
+    await loadMedia();
+  } catch (error) {
+    setStatus("uploadStatus", `Ошибка загрузки: ${error.message}`);
+  } finally {
+    button.disabled = false;
   }
+}
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const path = Date.now() + "_" + safeName;
-
-  status.textContent = "��������...";
-
-  const { error } = await db.storage
-    .from(BUCKET)
-    .upload(path, file);
-
-  if (error) {
-    status.textContent = error.message;
-    return;
-  }
-
-  status.textContent = "���� ��������!";
-  document.getElementById("mediaFile").value = "";
-  loadMedia();
+function isVideo(file) {
+  const type = file.metadata && file.metadata.mimetype;
+  return (type && type.startsWith("video/")) || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
 }
 
 async function loadMedia() {
-  const gallery = document.getElementById("mediaGallery");
+  const thisLoad = ++galleryLoadId;
+  const gallery = byId("mediaGallery");
   gallery.replaceChildren();
+  setStatus("galleryStatus", "Загрузка галереи...");
+  try {
+    const { data, error } = await db.storage.from(BUCKET).list("", {
+      limit: 1000,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+    if (error) throw error;
+    if (thisLoad !== galleryLoadId) return;
 
-  const { data, error } = await db.storage
-    .from(BUCKET)
-    .list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
-
-  if (error) {
-    gallery.textContent = error.message;
-    return;
-  }
-
-  const { data: sessionData } = await db.auth.getSession();
-  const isAdmin = !!sessionData.session;
-
-  for (const file of data || []) {
-    if (!file.name) continue;
-
-    const { data: urlData } = db.storage
-      .from(BUCKET)
-      .getPublicUrl(file.name);
-
-    const url = urlData.publicUrl;
-    const card = document.createElement("div");
-    card.className = "media-card";
-
-    let media;
-    if (file.name.match(/\.(mp4|webm|mov|m4v)$/i)) {
-      media = document.createElement("video");
-      media.controls = true;
-    } else {
-      media = document.createElement("img");
-      media.alt = "���������� �� �������";
-      media.loading = "lazy";
+    const files = (data || []).filter(file => file.name && file.id);
+    if (!files.length) {
+      setStatus("galleryStatus", "Галерея пока пуста.");
+      return;
     }
 
-    media.src = url;
-    card.appendChild(media);
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    const isAdmin = Boolean(sessionData.session);
 
-    if (isAdmin) {
-      const del = document.createElement("button");
-      del.textContent = "�������";
-      del.onclick = () => deleteMedia(file.name);
-      card.appendChild(del);
+    for (const file of files) {
+      const { data: urlData } = db.storage.from(BUCKET).getPublicUrl(file.name);
+      const card = document.createElement("article");
+      card.className = "media-card";
+      const media = document.createElement(isVideo(file) ? "video" : "img");
+      media.src = urlData.publicUrl;
+      if (media.tagName === "VIDEO") {
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+      } else {
+        media.alt = "Фотография из галереи";
+        media.loading = "lazy";
+      }
+      card.appendChild(media);
+
+      if (isAdmin) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-button";
+        del.textContent = "Удалить";
+        del.addEventListener("click", () => deleteMedia(file.name, del));
+        card.appendChild(del);
+      }
+      if (thisLoad === galleryLoadId) gallery.appendChild(card);
     }
-
-    gallery.appendChild(card);
+    if (thisLoad === galleryLoadId) setStatus("galleryStatus", `Файлов в галерее: ${files.length}`);
+  } catch (error) {
+    if (thisLoad === galleryLoadId) setStatus("galleryStatus", `Не удалось загрузить галерею: ${error.message}`);
   }
 }
 
-async function deleteMedia(name) {
-  if (!confirm("������� ���� ����?")) return;
-
-  const { error } = await db.storage
-    .from(BUCKET)
-    .remove([name]);
-
-  if (error) alert(error.message);
-  else loadMedia();
+async function deleteMedia(name, button) {
+  if (!confirm("Удалить этот файл? Это действие нельзя отменить.")) return;
+  if (button) button.disabled = true;
+  try {
+    const { error } = await db.storage.from(BUCKET).remove([name]);
+    if (error) throw error;
+    await loadMedia();
+  } catch (error) {
+    alert(`Не удалось удалить файл: ${error.message}`);
+    if (button) button.disabled = false;
+  }
 }
 
 db.auth.onAuthStateChange(() => {
-  updateAdmin();
-  loadMedia();
+  // Не запускаем запросы Supabase непосредственно внутри auth callback.
+  queueMicrotask(async () => {
+    await updateAdmin();
+    await loadMedia();
+  });
 });
 
 updateAdmin();
