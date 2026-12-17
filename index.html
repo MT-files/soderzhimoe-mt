@@ -199,6 +199,29 @@ footer{
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* Лайки и комментарии */
+.social{padding:12px;border-top:1px solid #ffffff12}
+.social-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.social-actions button{padding:8px 12px}
+.like-btn{background:#ffffff0a;border:1px solid #ffffff20;color:var(--text);box-shadow:none}
+.like-btn.liked{background:#ff526d18;border-color:#ff718b66;color:#ff9bad}
+.social-count{font-size:12px;color:var(--muted)}
+.comments-title{font-size:13px;font-weight:800;margin:10px 0}
+.comment-list{display:grid;gap:9px;margin:10px 0}
+.comment{background:#ffffff06;border:1px solid #ffffff10;border-radius:11px;padding:10px}
+.comment-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.comment-author{font-size:11px;color:#b9a5ff;font-weight:800;overflow-wrap:anywhere}
+.comment-date{font-size:10px;color:var(--muted)}
+.comment-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.comment-delete{padding:5px 8px!important;font-size:11px!important}
+.comment-form{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.comment-form textarea{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;background:#10101b;color:var(--text);border:1px solid #ffffff1b;border-radius:10px;padding:10px;font:inherit;font-size:13px;outline:none}
+.comment-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a78bfa20}
+.comment-form button{align-self:flex-end;padding:10px 12px}
+.social-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
+@media(max-width:560px){.comment-form{flex-direction:column}.comment-form button{align-self:stretch}}
+
 </style>
 </head>
 <body>
@@ -424,74 +447,150 @@ function renderProfile(){
  mine.forEach(a=>sel.add(new Option(a.name,a.id)));
 }
 
-function renderAlbum(a){
- activeAlbum=a;
- $("albumTitle").textContent=a.name;
-
- const count=media.filter(m=>m.album_id===a.id).length;
- $("albumMeta").textContent=count+" файлов · "+(a.owner_email||"участник");
-
- const oldDelete=$("deleteAlbumBtn");
- if(oldDelete)oldDelete.remove();
-
- if(own(a)){
-  const btn=document.createElement("button");
-  btn.id="deleteAlbumBtn";
-  btn.className="danger";
-  btn.textContent="🗑 Удалить альбом";
-  btn.style.marginBottom="15px";
-  btn.onclick=()=>deleteAlbum(a,btn);
-  $("albumMeta").after(btn);
+ function formatCommentDate(value){
+  if(!value)return "";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"":d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
  }
 
- const grid=$("albumPhotos");
- grid.replaceChildren();
-
- const list=media.filter(m=>m.album_id===a.id);
-
- if(!list.length){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent="В альбоме пока нет фотографий.";
-  grid.append(empty);
+ async function toggleLike(m,button){
+  if(!user){page("accountPage");say("authStatus","Войди в аккаунт, чтобы ставить лайки.");return;}
+  button.disabled=true;
+  try{
+   const {data:existing,error:findError}=await db.from("portfolio_likes")
+    .select("id").eq("media_id",m.id).eq("user_id",user.id).maybeSingle();
+   if(findError)throw findError;
+   if(existing){
+    const {error}=await db.from("portfolio_likes").delete().eq("id",existing.id);
+    if(error)throw error;
+   }else{
+    const {error}=await db.from("portfolio_likes").insert({media_id:m.id,user_id:user.id});
+    if(error)throw error;
+   }
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось изменить лайк: "+e.message);button.disabled=false;}
  }
 
- list.forEach(m=>{
-  const card=document.createElement("article");
-  card.className="photo";
+ async function addComment(m,form,submit){
+  if(!user){page("accountPage");say("authStatus","Войди в аккаунт, чтобы оставлять комментарии.");return;}
+  const field=form.querySelector("textarea");
+  const body=field.value.trim();
+  if(!body){field.focus();return;}
+  if(body.length>1000){alert("Комментарий не должен превышать 1000 символов.");return;}
+  submit.disabled=true;
+  try{
+   const {error}=await db.from("portfolio_comments").insert({media_id:m.id,user_id:user.id,body});
+   if(error)throw error;
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось добавить комментарий: "+e.message);submit.disabled=false;}
+ }
 
-  const el=document.createElement(video(m)?"video":"img");
-  el.src=pub(m.storage_path);
+ async function deleteComment(c,button){
+  if(!confirm("Удалить этот комментарий?"))return;
+  button.disabled=true;
+  try{
+   const {error}=await db.from("portfolio_comments").delete().eq("id",c.id);
+   if(error)throw error;
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось удалить комментарий: "+e.message);button.disabled=false;}
+ }
 
-  if(video(m)){
-   el.controls=true;
-   el.preload="metadata";
-   el.playsInline=true;
-  }else{
-   el.alt=a.name;
-   el.loading="lazy";
-  }
-
-  card.append(el);
-
+ async function renderAlbum(a){
+  activeAlbum=a;
+  const grid=$("albumPhotos");
+  grid.replaceChildren();
+  $("albumTitle").textContent=a.name;
+  const list=media.filter(m=>m.album_id===a.id);
+  $("albumMeta").textContent=list.length+" файлов · "+(a.owner_email||"участник");
+  const oldDelete=$("deleteAlbumBtn");
+  if(oldDelete)oldDelete.remove();
   if(own(a)){
-   const actions=document.createElement("div");
-   actions.className="actions";
-
-   const del=document.createElement("button");
-   del.className="danger";
-   del.textContent="Удалить файл";
-   del.onclick=()=>deleteMedia(m,del);
-
-   actions.append(del);
-   card.append(actions);
+   const btn=document.createElement("button");
+   btn.id="deleteAlbumBtn";btn.className="danger";btn.textContent="🗑 Удалить альбом";
+   btn.style.marginBottom="15px";btn.onclick=()=>deleteAlbum(a,btn);
+   $("albumMeta").after(btn);
   }
+  if(!list.length){
+   const empty=document.createElement("div");empty.className="empty";
+   empty.textContent="В альбоме пока нет фотографий.";grid.append(empty);page("albumPage");return;
+  }
+  const ids=list.map(m=>m.id);
+  let likes=[],comments=[];
+  try{
+   const [lr,cr]=await Promise.all([
+    db.from("portfolio_likes").select("id,media_id,user_id").in("media_id",ids),
+    db.from("portfolio_comments").select("id,media_id,user_id,body,created_at").in("media_id",ids).order("created_at",{ascending:true})
+   ]);
+   if(lr.error)throw lr.error;
+   if(cr.error)throw cr.error;
+   likes=lr.data||[];comments=cr.data||[];
+  }catch(e){
+   const warning=document.createElement("p");warning.className="status";
+   warning.textContent="Не удалось загрузить реакции и комментарии: "+e.message;
+   grid.append(warning);
+  }
+  if(activeAlbum?.id!==a.id)return;
+  list.forEach(m=>{
+   const card=document.createElement("article");card.className="photo";
+   const el=document.createElement(video(m)?"video":"img");
+   el.src=pub(m.storage_path);
+   if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true;}
+   else{el.alt=a.name;el.loading="lazy";}
+   card.append(el);
 
-  grid.append(card);
- });
+   if(own(a)){
+    const actions=document.createElement("div");actions.className="actions";
+    const del=document.createElement("button");del.className="danger";del.textContent="Удалить файл";
+    del.onclick=()=>deleteMedia(m,del);actions.append(del);card.append(actions);
+   }
 
- page("albumPage");
-}
+   const itemLikes=likes.filter(x=>x.media_id===m.id);
+   const itemComments=comments.filter(x=>x.media_id===m.id);
+   const social=document.createElement("div");social.className="social";
+   const actions=document.createElement("div");actions.className="social-actions";
+   const like=document.createElement("button");
+   const liked=!!user&&itemLikes.some(x=>x.user_id===user.id);
+   like.className="like-btn"+(liked?" liked":"");
+   like.textContent=(liked?"❤️":"🤍")+" Нравится";
+   like.onclick=()=>toggleLike(m,like);
+   const likeCount=document.createElement("span");likeCount.className="social-count";
+   likeCount.textContent="❤️ "+itemLikes.length;
+   const commentCount=document.createElement("span");commentCount.className="social-count";
+   commentCount.textContent="💬 "+itemComments.length;
+   actions.append(like,likeCount,commentCount);social.append(actions);
+
+   const title=document.createElement("div");title.className="comments-title";title.textContent="Комментарии";social.append(title);
+   const commentList=document.createElement("div");commentList.className="comment-list";
+   if(!itemComments.length){
+    const none=document.createElement("p");none.className="social-hint";none.textContent="Пока нет комментариев.";commentList.append(none);
+   }
+   itemComments.forEach(c=>{
+    const box=document.createElement("div");box.className="comment";
+    const head=document.createElement("div");head.className="comment-head";
+    const author=document.createElement("span");author.className="comment-author";
+    author.textContent="Участник · "+String(c.user_id||"").slice(0,8);
+    const date=document.createElement("span");date.className="comment-date";date.textContent=formatCommentDate(c.created_at);
+    head.append(author,date);box.append(head);
+    const body=document.createElement("div");body.className="comment-body";body.textContent=c.body||"";box.append(body);
+    if(user&&(c.user_id===user.id||own(a))){
+     const del=document.createElement("button");del.className="danger comment-delete";del.textContent="Удалить";
+     del.onclick=()=>deleteComment(c,del);box.append(del);
+    }
+    commentList.append(box);
+   });
+   social.append(commentList);
+   if(user){
+    const form=document.createElement("form");form.className="comment-form";
+    const input=document.createElement("textarea");input.maxLength=1000;input.placeholder="Написать комментарий…";input.required=true;
+    const send=document.createElement("button");send.type="submit";send.textContent="Отправить";
+    form.append(input,send);form.onsubmit=e=>{e.preventDefault();addComment(m,form,send);};social.append(form);
+   }else{
+    const hint=document.createElement("p");hint.className="social-hint";hint.textContent="Войди в аккаунт, чтобы ставить лайки и комментировать.";social.append(hint);
+   }
+   card.append(social);grid.append(card);
+  });
+  page("albumPage");
+ }
 
 function openAlbum(a,push){
  renderAlbum(a);
