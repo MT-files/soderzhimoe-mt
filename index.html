@@ -349,5 +349,210 @@ document.querySelectorAll(".reveal").forEach(element => {
 });
 </script>
 
+<section id="gallery">
+  <h2>Фотографии и видео</h2>
+  <p>Галерея материалов</p>
+
+  <div id="adminLogin">
+    <input id="email" type="email" placeholder="Email администратора">
+    <input id="password" type="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+    <p id="status"></p>
+  </div>
+
+  <div id="adminPanel" hidden>
+    <h3>Панель администратора</h3>
+    <input id="mediaFile" type="file" accept="image/*,video/*">
+    <button onclick="uploadMedia()">Загрузить</button>
+    <button onclick="logout()">Выйти</button>
+    <p id="uploadStatus"></p>
+  </div>
+
+  <div id="mediaGallery" class="media-grid"></div>
+</section>
+
+<style>
+#gallery {
+  padding: 35px 16px;
+  color: white;
+  text-align: center;
+}
+#gallery input {
+  display: block;
+  max-width: 100%;
+  margin: 12px auto;
+  padding: 12px;
+  border-radius: 9px;
+}
+#gallery button {
+  padding: 11px 18px;
+  margin: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: #7657e8;
+  color: white;
+}
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+.media-card {
+  background: #1b1b25;
+  padding: 10px;
+  border-radius: 12px;
+}
+.media-card img, .media-card video {
+  width: 100%;
+  border-radius: 9px;
+}
+.media-card button {
+  background: #b83245;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://yvaumwkqsmqapkauiltl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
+const BUCKET = "media";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await db.auth.signInWithPassword({
+    email, password
+  });
+
+  document.getElementById("status").textContent =
+    error ? error.message : "Вход выполнен";
+
+  if (!error) updateAdmin();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  updateAdmin();
+}
+
+async function updateAdmin() {
+  const { data } = await db.auth.getSession();
+  const loggedIn = !!data.session;
+
+  document.getElementById("adminLogin").hidden = loggedIn;
+  document.getElementById("adminPanel").hidden = !loggedIn;
+}
+
+async function uploadMedia() {
+  const file = document.getElementById("mediaFile").files[0];
+  const status = document.getElementById("uploadStatus");
+
+  if (!file) {
+    status.textContent = "Сначала выбери файл";
+    return;
+  }
+
+  if (!file.type.startsWith("image/") &&
+      !file.type.startsWith("video/")) {
+    status.textContent = "Можно загружать только фото и видео";
+    return;
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = Date.now() + "_" + safeName;
+
+  status.textContent = "Загрузка...";
+
+  const { error } = await db.storage
+    .from(BUCKET)
+    .upload(path, file);
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  status.textContent = "Файл загружен!";
+  document.getElementById("mediaFile").value = "";
+  loadMedia();
+}
+
+async function loadMedia() {
+  const gallery = document.getElementById("mediaGallery");
+  gallery.replaceChildren();
+
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
+
+  if (error) {
+    gallery.textContent = error.message;
+    return;
+  }
+
+  const { data: sessionData } = await db.auth.getSession();
+  const isAdmin = !!sessionData.session;
+
+  for (const file of data || []) {
+    if (!file.name) continue;
+
+    const { data: urlData } = db.storage
+      .from(BUCKET)
+      .getPublicUrl(file.name);
+
+    const url = urlData.publicUrl;
+    const card = document.createElement("div");
+    card.className = "media-card";
+
+    let media;
+    if (file.name.match(/\.(mp4|webm|mov|m4v)$/i)) {
+      media = document.createElement("video");
+      media.controls = true;
+    } else {
+      media = document.createElement("img");
+      media.alt = "Фотография из галереи";
+      media.loading = "lazy";
+    }
+
+    media.src = url;
+    card.appendChild(media);
+
+    if (isAdmin) {
+      const del = document.createElement("button");
+      del.textContent = "Удалить";
+      del.onclick = () => deleteMedia(file.name);
+      card.appendChild(del);
+    }
+
+    gallery.appendChild(card);
+  }
+}
+
+async function deleteMedia(name) {
+  if (!confirm("Удалить этот файл?")) return;
+
+  const { error } = await db.storage
+    .from(BUCKET)
+    .remove([name]);
+
+  if (error) alert(error.message);
+  else loadMedia();
+}
+
+db.auth.onAuthStateChange(() => {
+  updateAdmin();
+  loadMedia();
+});
+
+updateAdmin();
+loadMedia();
+</script>
 </body>
 </html>
