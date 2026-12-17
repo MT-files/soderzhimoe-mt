@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -107,13 +106,39 @@ footer{border-top:1px solid var(--line);padding:30px 20px;text-align:center;colo
 </div>
 <div class="tool-block"><button class="secondary" id="logoutButton">Выйти из панели</button></div>
 </div>
-<p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+<p class="status" id="loginStatus" role="status" aria-live="polite">Подключаем панель администратора…</p>
 </section>
 </main>
 <footer>© 2026 Содержимое МТ · Фотоальбомы</footer>
 <div class="lightbox" id="lightbox"><button id="closeLightbox">Закрыть ✕</button><div id="lightboxContent"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+window.__supabaseReady = new Promise(resolve => {
+  if (window.supabase) { resolve(true); return; }
+  const loadFallback = () => {
+    const fallback = document.createElement("script");
+    fallback.src = "https://unpkg.com/@supabase/supabase-js@2";
+    fallback.onload = () => resolve(Boolean(window.supabase));
+    fallback.onerror = () => resolve(false);
+    document.head.appendChild(fallback);
+  };
+  const primary = document.createElement("script");
+  primary.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  primary.onload = () => window.supabase ? resolve(true) : loadFallback();
+  primary.onerror = loadFallback;
+  document.head.appendChild(primary);
+});
+</script>
+<script>
+(async () => {
+await window.__supabaseReady;
+if (!window.supabase) {
+  const message = "Не удалось загрузить библиотеку Supabase. Проверь интернет-соединение и обнови страницу.";
+  const statusEl = document.getElementById("loginStatus");
+  if (statusEl) statusEl.textContent = message;
+  const button = document.getElementById("loginButton");
+  if (button) button.disabled = true;
+  return;
+}
 const SUPABASE_URL = "https://yvaumwkqsmqapkauiltl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
 const BUCKET = "Media";
@@ -284,4 +309,13 @@ async function importOldFiles(){
 $("loginButton").addEventListener("click",login);$("logoutButton").addEventListener("click",logout);
 $("createAlbumButton").addEventListener("click",createAlbum);$("uploadButton").addEventListener("click",uploadFiles);
 $("backButton").addEventListener("click",()=>{history.pushState(null,"",location.pathname);showAlbums()});
-$("closeLightbox").addEventListener("click",closeLightbox);$("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))closeLi
+$("closeLightbox").addEventListener("click",closeLightbox);$("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))closeLightbox()});
+$("importButton").addEventListener("click",importOldFiles);
+$("homeLink").addEventListener("click",e=>{e.preventDefault();history.pushState(null,"",location.pathname);showAlbums();window.scrollTo({top:0,behavior:"smooth"})});
+window.addEventListener("popstate",()=>{const slug=new URLSearchParams(location.search).get("album");const a=albums.find(x=>x.slug===slug);if(a)openAlbum(a,false);else showAlbums()});
+db.auth.onAuthStateChange(()=>{queueMicrotask(async()=>{try{await refreshAuth();await loadAll()}catch(e){status("albumsStatus",e.message)}})});
+(async()=>{try{await refreshAuth();await loadAll()}catch(e){status("albumsStatus","Ошибка подключения: "+e.message)}})();
+})();
+</script>
+</body>
+</html>
