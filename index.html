@@ -85,7 +85,6 @@ function renderProfile(){
  const sel=$("uploadAlbum");sel.replaceChildren(new Option("Выбери свой альбом",""));
  mine.forEach(a=>sel.add(new Option(a.name,a.id)));
 }
-
 function renderAlbum(a){
  activeAlbum=a;
  $("albumTitle").textContent=a.name;
