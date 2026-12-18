@@ -460,6 +460,7 @@ if(!db){
 }
 
 let user=null,albums=[],media=[],activeAlbum=null;
+let albumRenderVersion=0;
 let selectedAlbumFiles=[],selectedAlbumUrls=[];
 
 const isAdmin=()=>user?.id===ADMIN_ID;
@@ -718,6 +719,7 @@ function renderProfile(){
 
  async function renderAlbum(a){
   activeAlbum=a;
+  const renderVersion=++albumRenderVersion;
   const grid=$("albumPhotos");
   grid.replaceChildren();
   $("albumTitle").textContent=a.name;
@@ -761,7 +763,7 @@ function renderProfile(){
    warning.textContent="Не удалось загрузить реакции и комментарии: "+e.message;
    grid.append(warning);
   }
-  if(activeAlbum?.id!==a.id)return;
+  if(renderVersion!==albumRenderVersion||activeAlbum?.id!==a.id)return;
   list.forEach(m=>{
    const card=document.createElement("article");card.className="photo";
    const el=document.createElement(video(m)?"video":"img");
