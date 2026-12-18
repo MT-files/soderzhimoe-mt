@@ -469,6 +469,14 @@ $("mobileAccountNav")?.addEventListener("click",()=>$("accountNav").click());
 function page(which){
  ["feedPage","profilePage","accountPage","albumPage"].forEach(id=>$(id).classList.toggle("hidden",id!==which));
  $("hero").classList.toggle("hidden",which==="albumPage");
+
+ // Подсветка нижней панели зависит от реально открытого раздела.
+ // Альбом относится к галерее; если профиль недоступен без входа,
+ // открывается аккаунт и подсвечивается «Аккаунт».
+ const activeDock = which==="profilePage" ? "mobileProfileNav"
+                  : which==="accountPage" ? "mobileAccountNav"
+                  : "mobileFeedNav";
+ setDockActive(activeDock);
 }
 
 function own(a){
