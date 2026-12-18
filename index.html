@@ -203,6 +203,8 @@ footer{
  .photos{columns:1;column-gap:0}
  .photo{width:100%;margin-bottom:14px}
 }
+.visibility-option{display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px;margin:10px 0}
+.visibility-option input{width:18px;height:18px;accent-color:#a78bfa}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
@@ -324,6 +326,11 @@ footer{
 <input id="albumName" maxlength="60" placeholder="Название альбома">
 <button id="createAlbum">Создать альбом</button>
 </div>
+<label class="visibility-option" for="albumPublic">
+<input id="albumPublic" type="checkbox" checked>
+Показывать альбом в общей галерее
+</label>
+<p class="muted" style="font-size:12px;margin:8px 0 0">Если снять галочку, альбом не появится в общей галерее, но его можно будет открыть по ссылке.</p>
 <p id="createStatus" class="status"></p>
 
 <hr>
@@ -533,7 +540,9 @@ function renderFeed(){
  const g=$("feedGrid");
  g.replaceChildren();
 
- if(!albums.length){
+ const publicAlbums=albums.filter(a=>a.visibility!=="unlisted");
+
+ if(!publicAlbums.length){
   const empty=document.createElement("div");
   empty.className="empty";
   empty.textContent="Пока нет опубликованных альбомов. Будь первым!";
@@ -541,7 +550,7 @@ function renderFeed(){
   return;
  }
 
- albums.forEach(a=>g.append(albumCard(a)));
+ publicAlbums.forEach(a=>g.append(albumCard(a)));
 }
 
 function renderProfile(){
@@ -679,6 +688,7 @@ function renderProfile(){
   const grid=$("albumPhotos");
   grid.replaceChildren();
   $("albumTitle").textContent=a.name;
+  $("albumPage").querySelector(".eyebrow").textContent=a.visibility==="unlisted"?"АЛЬБОМ ПО ССЫЛКЕ":"ПУБЛИЧНЫЙ АЛЬБОМ";
   const list=media.filter(m=>m.album_id===a.id);
   $("albumMeta").textContent=list.length+" файлов · "+(a.owner_email||"участник");
   const oldDelete=$("deleteAlbumBtn");
@@ -779,6 +789,8 @@ function openAlbum(a,push){
  if(push){
   const u=new URL(location.href);
   u.searchParams.set("album",a.slug);
+  if(a.visibility==="unlisted"&&a.share_token)u.searchParams.set("share",a.share_token);
+  else u.searchParams.delete("share");
   history.pushState(null,"",u);
  }
 }
@@ -801,10 +813,13 @@ async function load(){
  renderProfile();
  say("feedStatus","");
 
- const slug=new URLSearchParams(location.search).get("album");
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("album");
+ const share=params.get("share");
 
  if(slug){
-  const found=albums.find(a=>a.slug===slug);
+  const found=albums.find(a=>a.slug===slug&&
+   (a.visibility!=="unlisted"||(share&&a.share_token===share)));
   if(found)openAlbum(found,false);
   else page("feedPage");
  }else{
@@ -878,8 +893,11 @@ async function createAlbum(){
   slug=slugify(name)+"-"+suffix++;
  }
 
+ const visibility=$("albumPublic").checked?"public":"unlisted";
+ const shareToken=crypto.randomUUID();
+
  const {error}=await db.from("portfolio_albums").insert({
-  name,slug,owner_id:user.id
+  name,slug,owner_id:user.id,visibility,share_token:shareToken
  });
 
  if(error){
@@ -888,7 +906,8 @@ async function createAlbum(){
  }
 
  $("albumName").value="";
- say("createStatus","Альбом опубликован!");
+ $("albumPublic").checked=true;
+ say("createStatus",visibility==="public"?"Альбом опубликован в общей галерее!":"Альбом создан. Он скрыт из общей галереи; ссылку можно скопировать внутри альбома.");
  await load();
  page("profilePage");
 }
@@ -1067,6 +1086,8 @@ $("copyLink").onclick=async()=>{
 
  const u=new URL(location.href);
  u.searchParams.set("album",activeAlbum.slug);
+ if(activeAlbum.visibility==="unlisted"&&activeAlbum.share_token)u.searchParams.set("share",activeAlbum.share_token);
+ else u.searchParams.delete("share");
  const link=u.href;
 
  try{
@@ -1109,8 +1130,11 @@ window.addEventListener("popstate",()=>{
  if(viewer.classList.contains("open")){
   viewerHistory=false;hidePhotoViewer();return;
  }
- const slug=new URLSearchParams(location.search).get("album");
- const a=albums.find(x=>x.slug===slug);
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("album");
+ const share=params.get("share");
+ const a=albums.find(x=>x.slug===slug&&
+  (x.visibility!=="unlisted"||(share&&x.share_token===share)));
 
  if(a)openAlbum(a,false);
  else page("feedPage");
