@@ -205,6 +205,11 @@ footer{
 }
 .visibility-option{display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px;margin:10px 0}
 .visibility-option input{width:18px;height:18px;accent-color:#a78bfa}
+.album-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.album-tools{margin:16px 0;padding:17px;background:#ffffff06;border:1px solid #ffffff16;border-radius:15px}
+.album-tools h3{margin:0 0 12px}
+.album-tools .row{margin:10px 0}
+.album-tools input[type=file]{flex:1 1 220px}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
@@ -376,12 +381,27 @@ footer{
 
 <section id="albumPage" class="section hidden">
 <button class="back" id="backFeed">← Назад к галерее</button>
-<div class="eyebrow">ПУБЛИЧНЫЙ АЛЬБОМ</div>
+<div class="album-heading-row">
+ <div class="eyebrow" id="albumVisibilityLabel">ПУБЛИЧНЫЙ АЛЬБОМ</div>
+ <button class="secondary hidden" id="editVisibilityBtn" type="button">✏️ Изменить</button>
+</div>
 <h2 id="albumTitle"></h2>
 <p id="albumMeta" class="muted"></p>
-<div class="row">
-<button class="secondary" id="copyLink">↗ Скопировать ссылку</button>
-<span id="copyStatus" class="status"></span>
+<div id="visibilityEditor" class="album-tools hidden">
+ <h3>Видимость альбома</h3>
+ <select id="albumVisibilitySelect" aria-label="Видимость альбома">
+  <option value="public">Галерея</option><option value="unlisted">По ссылке</option><option value="private">Только для меня</option>
+ </select>
+ <p class="muted" style="font-size:12px;margin:8px 0">«Галерея» — виден всем. «По ссылке» — скрыт из общей галереи. «Только для меня» — отображается только владельцу в интерфейсе сайта. Для полной защиты от прямого доступа к URL файлов потребуется отдельно настроить приватное хранилище и правила Supabase.</p>
+ <div class="row"><button id="saveVisibility" type="button">Сохранить</button><button class="secondary" id="cancelVisibility" type="button">Отмена</button></div>
+ <p id="visibilityStatus" class="status"></p>
+</div>
+<div class="row" id="albumLinkActions"><button class="secondary" id="copyLink">↗ Скопировать ссылку</button><span id="copyStatus" class="status"></span></div>
+<div id="albumUploadTools" class="album-tools hidden">
+ <h3>＋ Добавить фото или видео</h3>
+ <input id="albumFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
+ <div class="row"><button id="uploadAlbumFiles" type="button">Загрузить в этот альбом</button></div>
+ <p id="albumUploadStatus" class="status"></p>
 </div>
 <div id="albumPhotos" class="photos"></div>
 </section>
@@ -540,7 +560,7 @@ function renderFeed(){
  const g=$("feedGrid");
  g.replaceChildren();
 
- const publicAlbums=albums.filter(a=>a.visibility!=="unlisted");
+ const publicAlbums=albums.filter(a=>(a.visibility||"public")==="public");
 
  if(!publicAlbums.length){
   const empty=document.createElement("div");
@@ -688,7 +708,16 @@ function renderProfile(){
   const grid=$("albumPhotos");
   grid.replaceChildren();
   $("albumTitle").textContent=a.name;
-  $("albumPage").querySelector(".eyebrow").textContent=a.visibility==="unlisted"?"АЛЬБОМ ПО ССЫЛКЕ":"ПУБЛИЧНЫЙ АЛЬБОМ";
+  const visibility=a.visibility||"public";
+  $("albumVisibilityLabel").textContent=visibility==="unlisted"?"АЛЬБОМ ПО ССЫЛКЕ":visibility==="private"?"ЛИЧНЫЙ АЛЬБОМ":"ПУБЛИЧНЫЙ АЛЬБОМ";
+  $("editVisibilityBtn").classList.toggle("hidden",!own(a));
+  $("albumUploadTools").classList.toggle("hidden",!own(a));
+  $("albumLinkActions").classList.toggle("hidden",visibility==="private");
+  $("visibilityEditor").classList.add("hidden");
+  $("visibilityStatus").textContent="";
+  $("albumVisibilitySelect").value=visibility;
+  $("albumUploadStatus").textContent="";
+  $("albumFiles").value="";
   const list=media.filter(m=>m.album_id===a.id);
   $("albumMeta").textContent=list.length+" файлов · "+(a.owner_email||"участник");
   const oldDelete=$("deleteAlbumBtn");
@@ -784,6 +813,52 @@ function renderProfile(){
   page("albumPage");
  }
 
+async function saveAlbumVisibility(){
+ const a=activeAlbum;
+ if(!a||!own(a))return;
+ const next=$("albumVisibilitySelect").value;
+ if(!["public","unlisted","private"].includes(next))return;
+ $("saveVisibility").disabled=true;say("visibilityStatus","Сохраняем настройки…");
+ try{
+  const update={visibility:next};
+  if(!a.share_token)update.share_token=crypto.randomUUID();
+  const {error}=await db.from("portfolio_albums").update(update).eq("id",a.id);
+  if(error)throw error;
+  await load();
+  const fresh=albums.find(x=>x.id===a.id);
+  if(fresh)openAlbum(fresh,false);
+  say("visibilityStatus","Настройки сохранены.");
+ }catch(e){say("visibilityStatus","Не удалось сохранить: "+e.message);}
+ finally{$("saveVisibility").disabled=false;}
+}
+
+async function uploadIntoAlbum(){
+ const a=activeAlbum,files=[...$("albumFiles").files];
+ if(!a||!own(a)){say("albumUploadStatus","Нет доступа к этому альбому.");return;}
+ if(!files.length){say("albumUploadStatus","Сначала выбери фото или видео.");return;}
+ const button=$("uploadAlbumFiles");button.disabled=true;
+ try{
+  let done=0;
+  for(const f of files){
+   if(!ALLOWED.includes(f.type))throw Error(f.name+": неподдерживаемый тип файла.");
+   if(f.size>MAX)throw Error(f.name+": файл больше 50 МБ.");
+   const ext=(f.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"")||"file";
+   const path="users/"+user.id+"/albums/"+a.id+"/"+crypto.randomUUID()+"."+ext;
+   const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"3600"});
+   if(up.error)throw up.error;
+   const ins=await db.from("portfolio_media").insert({storage_path:path,album_id:a.id,content_type:f.type,owner_id:user.id});
+   if(ins.error){await db.storage.from(BUCKET).remove([path]);throw ins.error;}
+   done++;say("albumUploadStatus","Загружено "+done+" из "+files.length+" файлов…");
+  }
+  $("albumFiles").value="";
+  await load();
+  const fresh=albums.find(x=>x.id===a.id);
+  if(fresh)openAlbum(fresh,false);
+  say("albumUploadStatus","Готово! Файлы добавлены в этот альбом.");
+ }catch(e){say("albumUploadStatus","Ошибка: "+e.message);}
+ finally{button.disabled=false;}
+}
+
 function openAlbum(a,push){
  renderAlbum(a);
  if(push){
@@ -818,8 +893,11 @@ async function load(){
  const share=params.get("share");
 
  if(slug){
-  const found=albums.find(a=>a.slug===slug&&
-   (a.visibility!=="unlisted"||(share&&a.share_token===share)));
+  const found=albums.find(a=>a.slug===slug&&(
+   (a.visibility==="private"&&own(a))||
+   (a.visibility==="unlisted"&&share&&a.share_token===share)||
+   ((a.visibility||"public")==="public")
+  ));
   if(found)openAlbum(found,false);
   else page("feedPage");
  }else{
@@ -1077,10 +1155,23 @@ $("signIn").onclick=()=>signIn().catch(e=>say("authStatus",e.message));
 $("createAlbum").onclick=()=>createAlbum().catch(e=>say("createStatus",e.message));
 $("uploadFiles").onclick=()=>upload();
 $("logout").onclick=()=>logout();
+$("editVisibilityBtn").onclick=()=>{
+ if(!activeAlbum||!own(activeAlbum))return;
+ $("albumVisibilitySelect").value=activeAlbum.visibility||"public";
+ $("visibilityStatus").textContent="";
+ $("visibilityEditor").classList.toggle("hidden");
+};
+$("cancelVisibility").onclick=()=>$("visibilityEditor").classList.add("hidden");
+$("saveVisibility").onclick=()=>saveAlbumVisibility();
+$("uploadAlbumFiles").onclick=()=>uploadIntoAlbum();
 
 $("copyLink").onclick=async()=>{
  if(!activeAlbum){
   say("copyStatus","Сначала открой альбом.");
+  return;
+ }
+ if(activeAlbum.visibility==="private"){
+  say("copyStatus","Личный альбом нельзя открыть по общей ссылке.");
   return;
  }
 
@@ -1133,8 +1224,11 @@ window.addEventListener("popstate",()=>{
  const params=new URLSearchParams(location.search);
  const slug=params.get("album");
  const share=params.get("share");
- const a=albums.find(x=>x.slug===slug&&
-  (x.visibility!=="unlisted"||(share&&x.share_token===share)));
+ const a=albums.find(x=>x.slug===slug&&(
+  (x.visibility==="private"&&own(x))||
+  (x.visibility==="unlisted"&&share&&x.share_token===share)||
+  ((x.visibility||"public")==="public")
+  ));
 
  if(a)openAlbum(a,false);
  else page("feedPage");
