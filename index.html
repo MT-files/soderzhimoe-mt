@@ -178,6 +178,15 @@ input::placeholder{color:#77778f}
  text-align:center;border-radius:17px;grid-column:1/-1;
 }
 .status{min-height:20px;font-size:13px}
+.album-pick-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;font-size:15px}
+.album-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.selected-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:14px 0}
+.selected-file{position:relative;min-width:0;background:#10101b;border:1px solid #ffffff20;border-radius:12px;overflow:hidden}
+.selected-file img,.selected-file video{width:100%;height:112px;object-fit:cover;display:block;background:#080810}
+.selected-file .file-name{padding:7px 8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.selected-file .remove-file{position:absolute;right:6px;top:6px;width:28px;height:28px;padding:0;border-radius:50%;background:#151522eF;border:1px solid #ffffff55;font-size:18px;line-height:1}
+.publish-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.publish-row button{flex:1}
 hr{border:0;border-top:1px solid var(--line);margin:25px 0}
 footer{
  text-align:center;border-top:1px solid #ffffff12;
@@ -399,8 +408,11 @@ footer{
 <div class="row" id="albumLinkActions"><button class="secondary" id="copyLink">↗ Скопировать ссылку</button><span id="copyStatus" class="status"></span></div>
 <div id="albumUploadTools" class="album-tools hidden">
  <h3>＋ Добавить фото или видео</h3>
- <input id="albumFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
- <div class="row"><button id="uploadAlbumFiles" type="button">Загрузить в этот альбом</button></div>
+ <p class="muted" style="font-size:13px;margin:5px 0 12px">Выбери сразу несколько файлов из галереи телефона. После выбора нажми «Опубликовать».</p>
+ <input id="albumFiles" class="album-file-input" type="file" accept="image/*,video/*" multiple>
+ <button class="album-pick-btn" id="chooseAlbumFiles" type="button">＋ Добавить файлы из галереи</button>
+ <div id="selectedAlbumFiles" class="selected-files"></div>
+ <div class="publish-row"><button id="uploadAlbumFiles" type="button" disabled>Опубликовать</button></div>
  <p id="albumUploadStatus" class="status"></p>
 </div>
 <div id="albumPhotos" class="photos"></div>
@@ -448,6 +460,7 @@ if(!db){
 }
 
 let user=null,albums=[],media=[],activeAlbum=null;
+let selectedAlbumFiles=[],selectedAlbumUrls=[];
 
 const isAdmin=()=>user?.id===ADMIN_ID;
 const say=(id,msg)=>$(id).textContent=msg;
@@ -717,6 +730,7 @@ function renderProfile(){
   $("visibilityStatus").textContent="";
   $("albumVisibilitySelect").value=visibility;
   $("albumUploadStatus").textContent="";
+  clearSelectedAlbumFiles();
   $("albumFiles").value="";
   const list=media.filter(m=>m.album_id===a.id);
   $("albumMeta").textContent=list.length+" файлов · "+(a.owner_email||"участник");
@@ -832,31 +846,54 @@ async function saveAlbumVisibility(){
  finally{$("saveVisibility").disabled=false;}
 }
 
+function clearSelectedAlbumFiles(){
+ selectedAlbumUrls.forEach(url=>URL.revokeObjectURL(url));
+ selectedAlbumUrls=[];selectedAlbumFiles=[];
+ const box=$("selectedAlbumFiles");if(box)box.replaceChildren();
+ const publish=$("uploadAlbumFiles");if(publish)publish.disabled=true;
+}
+function renderSelectedAlbumFiles(){
+ const box=$("selectedAlbumFiles");box.replaceChildren();
+ selectedAlbumFiles.forEach((file,index)=>{
+  const card=document.createElement("div");card.className="selected-file";
+  const url=URL.createObjectURL(file);selectedAlbumUrls.push(url);
+  let preview;
+  if(file.type.startsWith("video/")){preview=document.createElement("video");preview.src=url;preview.muted=true;preview.playsInline=true;}
+  else{preview=document.createElement("img");preview.src=url;preview.alt=file.name;}
+  const remove=document.createElement("button");remove.type="button";remove.className="remove-file";remove.textContent="×";remove.setAttribute("aria-label","Убрать "+file.name);
+  remove.onclick=()=>{selectedAlbumFiles.splice(index,1);selectedAlbumUrls.forEach(u=>URL.revokeObjectURL(u));selectedAlbumUrls=[];renderSelectedAlbumFiles();};
+  const name=document.createElement("div");name.className="file-name";name.textContent=file.name;
+  card.append(preview,remove,name);box.append(card);
+ });
+ $("uploadAlbumFiles").disabled=selectedAlbumFiles.length===0;
+ $("albumUploadStatus").textContent=selectedAlbumFiles.length?"Выбрано файлов: "+selectedAlbumFiles.length:"";
+}
 async function uploadIntoAlbum(){
- const a=activeAlbum,files=[...$("albumFiles").files];
+ const a=activeAlbum,files=[...selectedAlbumFiles];
  if(!a||!own(a)){say("albumUploadStatus","Нет доступа к этому альбому.");return;}
- if(!files.length){say("albumUploadStatus","Сначала выбери фото или видео.");return;}
+ if(!files.length){say("albumUploadStatus","Сначала добавь фото или видео из галереи.");return;}
  const button=$("uploadAlbumFiles");button.disabled=true;
  try{
-  let done=0;
   for(const f of files){
    if(!ALLOWED.includes(f.type))throw Error(f.name+": неподдерживаемый тип файла.");
    if(f.size>MAX)throw Error(f.name+": файл больше 50 МБ.");
+  }
+  let done=0;
+  for(const f of files){
    const ext=(f.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"")||"file";
    const path="users/"+user.id+"/albums/"+a.id+"/"+crypto.randomUUID()+"."+ext;
    const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"3600"});
    if(up.error)throw up.error;
    const ins=await db.from("portfolio_media").insert({storage_path:path,album_id:a.id,content_type:f.type,owner_id:user.id});
    if(ins.error){await db.storage.from(BUCKET).remove([path]);throw ins.error;}
-   done++;say("albumUploadStatus","Загружено "+done+" из "+files.length+" файлов…");
+   done++;say("albumUploadStatus","Публикация: "+done+" из "+files.length+"…");
   }
-  $("albumFiles").value="";
+  clearSelectedAlbumFiles();$("albumFiles").value="";
   await load();
   const fresh=albums.find(x=>x.id===a.id);
   if(fresh)openAlbum(fresh,false);
-  say("albumUploadStatus","Готово! Файлы добавлены в этот альбом.");
- }catch(e){say("albumUploadStatus","Ошибка: "+e.message);}
- finally{button.disabled=false;}
+  say("albumUploadStatus","Опубликовано! Все файлы добавлены в альбом.");
+ }catch(e){say("albumUploadStatus","Не удалось опубликовать: "+e.message);button.disabled=selectedAlbumFiles.length===0;}
 }
 
 function openAlbum(a,push){
@@ -1163,6 +1200,15 @@ $("editVisibilityBtn").onclick=()=>{
 };
 $("cancelVisibility").onclick=()=>$("visibilityEditor").classList.add("hidden");
 $("saveVisibility").onclick=()=>saveAlbumVisibility();
+$("chooseAlbumFiles").onclick=()=>$("albumFiles").click();
+$("albumFiles").onchange=()=>{
+ const incoming=[...$("albumFiles").files];
+ if(!incoming.length)return;
+ selectedAlbumFiles.push(...incoming);
+ $("albumFiles").value="";
+ selectedAlbumUrls.forEach(url=>URL.revokeObjectURL(url));selectedAlbumUrls=[];
+ renderSelectedAlbumFiles();
+};
 $("uploadAlbumFiles").onclick=()=>uploadIntoAlbum();
 
 $("copyLink").onclick=async()=>{
