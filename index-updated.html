@@ -1,0 +1,1153 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Содержимое МТ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Содержимое МТ — фотосообщество</title>
+<style>
+:root{
+ --bg:#0b0b12;
+ --panel:#151522;
+ --panel2:#1d1c30;
+ --line:#292941;
+ --text:#f5f4ff;
+ --muted:#9999b5;
+ --accent:#a78bfa;
+ --blue:#6d8cff;
+ --gradient:linear-gradient(110deg,#a78bfa,#648cff);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 15% 0%,#27204b55,transparent 38%),
+ radial-gradient(ellipse at 90% 15%,#192b5940,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font:15px Inter,system-ui,-apple-system,Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ position:sticky;top:0;z-index:20;
+ background:#0b0b12eF;
+ border-bottom:1px solid #ffffff12;
+ backdrop-filter:blur(20px);
+}
+nav{
+ max-width:1400px;margin:auto;padding:0 25px;
+ min-height:75px;display:flex;align-items:center;
+ gap:12px;flex-wrap:wrap;
+}
+.logo{
+ font-size:22px;font-weight:900;letter-spacing:-1px;
+ color:white;text-decoration:none;margin-right:auto;
+}
+.logo span{
+ background:var(--gradient);
+ background-clip:text;-webkit-background-clip:text;
+ color:transparent;
+}
+.navbtn{
+ background:transparent;border:1px solid transparent;
+ color:var(--muted);padding:11px 15px;
+ border-radius:12px;cursor:pointer;font-size:13px;
+ font-weight:700;box-shadow:none;
+}
+.navbtn:hover{color:white;background:#ffffff0d;border-color:#ffffff15}
+main{
+ max-width:1400px;margin:auto;
+ padding:25px 25px 80px;min-height:75vh;
+}
+.hero{
+ position:relative;overflow:hidden;
+ padding:65px 40px;margin:12px 0 42px;
+ border:1px solid #ffffff15;border-radius:26px;
+ background:
+ radial-gradient(circle at 85% 20%,#8b5cf633,transparent 30%),
+ radial-gradient(circle at 70% 100%,#477cff30,transparent 35%),
+ linear-gradient(130deg,#19182b,#111321 65%,#17182b);
+}
+.hero:after{
+ content:"МТ";position:absolute;right:7%;top:50%;
+ transform:translateY(-50%) rotate(-9deg);
+ font-size:clamp(110px,20vw,230px);
+ font-weight:950;color:#ffffff08;pointer-events:none;
+}
+.eyebrow{
+ position:relative;z-index:1;font-size:11px;
+ letter-spacing:.2em;color:#b6a1ff;
+ text-transform:uppercase;font-weight:800;
+}
+h1,h2,h3{font-weight:850;letter-spacing:-1px}
+h1{font-size:clamp(40px,7vw,76px);line-height:1.03;margin:19px 0;max-width:780px}
+h2{font-size:clamp(27px,4vw,39px);margin:9px 0 12px}
+h3{font-size:19px;margin:0 0 8px}
+p{line-height:1.7}
+.hero p{position:relative;z-index:1;max-width:580px;font-size:16px}
+.muted,.status{color:var(--muted)}
+.section{margin:35px 0 55px}
+.sectionhead{
+ display:flex;justify-content:space-between;
+ align-items:end;gap:15px;margin-bottom:24px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:20px;
+}
+.card{
+ background:linear-gradient(145deg,#1a1a2a,#13131f);
+ border:1px solid #ffffff12;border-radius:18px;
+ overflow:hidden;cursor:pointer;min-width:0;
+ transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.card:hover{
+ transform:translateY(-5px);border-color:#a78bfa88;
+ box-shadow:0 15px 40px #0006;
+}
+.cover{
+ height:245px;background:radial-gradient(circle,#343052,#1c1c2b);
+ display:grid;place-items:center;overflow:hidden;color:#a78bfa;
+ font-size:45px;
+}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .cover img{transform:scale(1.045)}
+.info{padding:18px}
+.info h3{overflow-wrap:anywhere}
+.info p{font-size:13px;color:var(--muted);margin:0}
+button,.button{
+ border:1px solid transparent;background:var(--gradient);
+ color:white;padding:11px 17px;border-radius:11px;
+ font-weight:750;cursor:pointer;font-size:13px;
+ transition:.18s;box-shadow:0 5px 18px #7961df22;
+}
+button:hover,.button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+button.secondary{
+ background:#ffffff0a;color:var(--text);
+ border-color:#ffffff20;box-shadow:none;
+}
+button.danger{
+ background:#ff526d12;color:#ff91a4;
+ border-color:#ff526d44;box-shadow:none;
+}
+input,select{
+ background:#10101b;color:var(--text);
+ border:1px solid #ffffff1b;border-radius:11px;
+ padding:13px 15px;min-width:0;font:inherit;outline:none;
+}
+input:focus,select:focus{
+ border-color:var(--accent);box-shadow:0 0 0 3px #a78bfa20;
+}
+input[type=file]{width:100%}
+input::placeholder{color:#77778f}
+.panel{
+ padding:26px;background:linear-gradient(145deg,#1a1a2a,#141420);
+ border:1px solid #ffffff15;border-radius:19px;
+ margin:24px 0;box-shadow:0 12px 40px #0002;
+}
+.panel h3:not(:first-child){margin-top:27px}
+.row{display:flex;gap:11px;flex-wrap:wrap;margin:14px 0}
+.row input,.row select{flex:1 1 190px}
+.hidden{display:none!important}
+.photos{columns:3 230px;column-gap:17px}
+.photo{
+ width:100%;break-inside:avoid;background:#171725;
+ border:1px solid #ffffff12;margin:0 0 17px;
+ border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #0003;
+}
+.photo img,.photo video{width:100%;height:auto;max-width:100%;max-height:none;display:block;object-fit:contain}
+.photo .actions{padding:11px;display:flex;gap:8px;flex-wrap:wrap}
+.back{
+ margin:0 0 22px;background:transparent;
+ color:#b9a5ff;border:0;padding:8px 0;box-shadow:none;
+}
+.back:hover{background:transparent;box-shadow:none}
+.empty{
+ padding:42px 25px;border:1px dashed #ffffff2b;
+ background:#ffffff05;color:var(--muted);
+ text-align:center;border-radius:17px;grid-column:1/-1;
+}
+.status{min-height:20px;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}
+footer{
+ text-align:center;border-top:1px solid #ffffff12;
+ padding:30px;color:#77778f;background:#0a0a10;font-size:13px;
+}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:50px 30px}
+ .cover{height:210px}
+}
+@media(max-width:560px){
+ nav{padding:0 15px;gap:5px}
+ nav .logo{width:100%;margin:8px 0 2px}
+ .navbtn{padding:9px 10px;font-size:12px}
+ main{padding:20px 15px 60px}
+ .grid{grid-template-columns:1fr;gap:15px}
+ .cover{height:245px}
+ .hero{padding:40px 22px;border-radius:20px}
+ .hero:after{right:2%;font-size:110px}
+ .hero p{font-size:14px}
+ .sectionhead{display:block}
+ .panel{padding:19px}
+ .photos{columns:1;column-gap:0}
+ .photo{width:100%;margin-bottom:14px}
+}
+.visibility-option{display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px;margin:10px 0}
+.visibility-option input{width:18px;height:18px;accent-color:#a78bfa}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+/* Лайки и комментарии */
+.social{padding:12px;border-top:1px solid #ffffff12}
+.social-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.social-actions button{padding:8px 12px}
+.like-btn{background:#ffffff0a;border:1px solid #ffffff20;color:var(--text);box-shadow:none}
+.like-btn.liked{background:#ff526d18;border-color:#ff718b66;color:#ff9bad}
+.social-count{font-size:12px;color:var(--muted)}
+.comments-title{font-size:13px;font-weight:800;margin:10px 0}
+.comment-list{display:grid;gap:9px;margin:10px 0}
+.comment{background:#ffffff06;border:1px solid #ffffff10;border-radius:11px;padding:10px}
+.comment-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.comment-author{font-size:11px;color:#b9a5ff;font-weight:800;overflow-wrap:anywhere}
+.comment-date{font-size:10px;color:var(--muted)}
+.comment-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.comment-delete{padding:5px 8px!important;font-size:11px!important}
+.comment-form{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.comment-form textarea{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;background:#10101b;color:var(--text);border:1px solid #ffffff1b;border-radius:10px;padding:10px;font:inherit;font-size:13px;outline:none}
+.comment-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a78bfa20}
+.comment-form button{align-self:flex-end;padding:10px 12px}
+.social-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
+@media(max-width:560px){.comment-form{flex-direction:column}.comment-form button{align-self:stretch}}
+
+
+
+/* Полноэкранный просмотр фотографий с масштабированием */
+#photoViewer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#photoViewer.open{display:flex}
+#photoViewerImage{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none;will-change:transform}
+.viewer-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;font-size:25px;line-height:1;background:#242238eF;border:1px solid #ffffff35;color:#fff;box-shadow:0 4px 18px #0008}
+.viewer-tools{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#171725eF;border:1px solid #ffffff25;box-shadow:0 5px 25px #0008}
+.viewer-tools button{width:42px;height:42px;padding:0;font-size:23px;background:#ffffff12;border:1px solid #ffffff25;box-shadow:none}
+#viewerZoomValue{min-width:48px;text-align:center;color:#fff;font-size:12px}
+.viewer-hint{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;color:#ffffffa8;font-size:11px;pointer-events:none}
+
+
+/* PWA и мобильное приложение */
+.install-app-btn{white-space:nowrap}
+.mobile-dock{display:none}
+@media(max-width:560px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{padding-top:env(safe-area-inset-top)}
+  nav:not(.mobile-dock){min-height:62px}
+  nav:not(.mobile-dock) .logo{width:auto;margin:8px 0;font-size:19px}
+  nav:not(.mobile-dock) .navbtn{display:none}
+  .mobile-dock{
+    position:fixed;display:flex;z-index:1000;
+    left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));
+    min-height:62px;padding:6px;
+    background:rgba(22,21,36,.94);
+    border:1px solid #ffffff20;border-radius:19px;
+    backdrop-filter:blur(22px);
+    box-shadow:0 10px 35px #0009;
+    justify-content:space-around;gap:5px
+  }
+  .dock-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:5px 8px;background:transparent;border:0;box-shadow:none;
+    color:var(--muted);border-radius:13px
+  }
+  .dock-btn span{font-size:20px;line-height:1.1}
+  .dock-btn small{font-size:10px;font-weight:750}
+  .dock-btn.active{color:#fff;background:linear-gradient(130deg,#a78bfa33,#648cff2b)}
+  .dock-btn:hover{transform:none;filter:none}
+  main{padding-bottom:25px}
+}
+@media(min-width:561px){.mobile-dock{display:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a class="logo" href="#" id="homeLink">Содержимое <span>МТ</span></a>
+<button class="navbtn" id="feedNav">✦ Галерея</button>
+<button class="navbtn" id="profileNav">Профиль</button>
+<button class="navbtn" id="accountNav">Войти / регистрация</button>
+<button class="navbtn install-app-btn hidden" id="installAppBtn">Установить приложение</button>
+</nav>
+</header>
+
+<nav class="mobile-dock" aria-label="Основная навигация">
+  <button type="button" id="mobileFeedNav" class="dock-btn active"><span>✦</span><small>Галерея</small></button>
+  <button type="button" id="mobileProfileNav" class="dock-btn"><span>◉</span><small>Профиль</small></button>
+  <button type="button" id="mobileAccountNav" class="dock-btn"><span>⌁</span><small>Аккаунт</small></button>
+</nav>
+
+<main>
+<section class="hero" id="hero">
+<div class="eyebrow">ТВОЁ ТВОРЧЕСКОЕ ПРОСТРАНСТВО</div>
+<h1>Покажи миру свой взгляд.</h1>
+<p class="muted">Фотографии, видео и истории участников сообщества. Создавай альбомы и делись моментами.</p>
+</section>
+
+<section id="feedPage" class="section">
+<div class="sectionhead">
+<div>
+<div class="eyebrow">ОТКРЫВАЙ НОВОЕ</div>
+<h2>Общая галерея</h2>
+<p class="muted">Публичные альбомы сообщества.</p>
+</div>
+</div>
+<div id="feedStatus" class="status"></div>
+<div id="feedGrid" class="grid"></div>
+</section>
+
+<section id="profilePage" class="section hidden">
+<div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+<h2 id="profileTitle">Мой профиль</h2>
+<p id="profileEmail" class="muted"></p>
+<div id="profileAlbums" class="grid"></div>
+
+<div id="profileTools" class="panel hidden">
+<h3>＋ Создать альбом</h3>
+<div class="row">
+<input id="albumName" maxlength="60" placeholder="Название альбома">
+<button id="createAlbum">Создать альбом</button>
+</div>
+<label class="visibility-option" for="albumPublic">
+<input id="albumPublic" type="checkbox" checked>
+Показывать альбом в общей галерее
+</label>
+<p class="muted" style="font-size:12px;margin:8px 0 0">Если снять галочку, альбом не появится в общей галерее, но его можно будет открыть по ссылке.</p>
+<p id="createStatus" class="status"></p>
+
+<hr>
+<h3>↑ Загрузить фото или видео</h3>
+<div class="row">
+<select id="uploadAlbum"><option value="">Выбери свой альбом</option></select>
+<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
+</div>
+<div class="row"><button id="uploadFiles">Опубликовать материалы</button></div>
+<p id="uploadStatus" class="status"></p>
+
+<div id="adminTools" class="hidden">
+<hr>
+<h3>Управление сообществом</h3>
+<p class="muted">Администратор может управлять альбомами участников.</p>
+</div>
+<button class="secondary" id="logout">Выйти из аккаунта</button>
+</div>
+
+<div id="profileLoginHint" class="panel">
+<h3>Присоединяйся к сообществу</h3>
+<p class="muted">Войди или зарегистрируйся, чтобы создавать альбомы и публиковать свои фотографии.</p>
+<button onclick="document.getElementById('accountNav').click()">Войти в аккаунт</button>
+</div>
+</section>
+
+<section id="accountPage" class="section hidden">
+<div class="eyebrow">ТВОЙ АККАУНТ</div>
+<h2>Добро пожаловать!</h2>
+<p class="muted">Войди или создай новый аккаунт сообщества.</p>
+<div class="panel">
+<div class="row">
+<input id="email" type="email" autocomplete="email" placeholder="Email">
+<input id="password" type="password" autocomplete="new-password" placeholder="Пароль (не менее 8 символов)">
+</div>
+<div class="row">
+<button id="signIn">Войти</button>
+<button id="signUp" class="secondary">Создать аккаунт</button>
+</div>
+<p id="authStatus" class="status">При включённом подтверждении email проверь почту после регистрации.</p>
+</div>
+</section>
+
+<section id="albumPage" class="section hidden">
+<button class="back" id="backFeed">← Назад к галерее</button>
+<div class="eyebrow">ПУБЛИЧНЫЙ АЛЬБОМ</div>
+<h2 id="albumTitle"></h2>
+<p id="albumMeta" class="muted"></p>
+<div class="row">
+<button class="secondary" id="copyLink">↗ Скопировать ссылку</button>
+<span id="copyStatus" class="status"></span>
+</div>
+<div id="albumPhotos" class="photos"></div>
+</section>
+</main>
+
+
+
+<footer>© 2026 Содержимое МТ · Творческое пространство сообщества</footer>
+
+<div id="photoViewer" aria-label="Просмотр фотографии" role="dialog" aria-modal="true">
+ <div class="viewer-hint">Сведите или разведите пальцы, чтобы изменить масштаб</div>
+ <button type="button" class="viewer-close" id="viewerClose" aria-label="Закрыть">×</button>
+ <img id="photoViewerImage" alt="Полноэкранная фотография" draggable="false">
+ <div class="viewer-tools">
+  <button type="button" id="viewerZoomOut" aria-label="Уменьшить">−</button>
+  <span id="viewerZoomValue">100%</span>
+  <button type="button" id="viewerZoomIn" aria-label="Увеличить">+</button>
+  <button type="button" id="viewerZoomReset" aria-label="Сбросить масштаб">↺</button>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+"use strict";
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA service worker:",err));
+}
+
+const SUPABASE_URL="https://yvaumwkqsmqapkauiltl.supabase.co";
+const KEY="sb_publishable_tvwR1sLzkn-_loYBUS5qSQ_H2w6Y0qO";
+const BUCKET="Media";
+const ADMIN_ID="1f8fa212-1d70-4a85-a97f-d6d323dae662";
+const MAX=50*1024*1024;
+const ALLOWED=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+
+const $=id=>document.getElementById(id);
+const db=window.supabase?.createClient(SUPABASE_URL,KEY);
+
+if(!db){
+ $("feedStatus").textContent="Не загрузилась библиотека Supabase. Обнови страницу или проверь подключение.";
+ return;
+}
+
+let user=null,albums=[],media=[],activeAlbum=null;
+
+const isAdmin=()=>user?.id===ADMIN_ID;
+const say=(id,msg)=>$(id).textContent=msg;
+const slugify=s=>s.toLowerCase().trim().normalize("NFKC").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"").slice(0,48)||"album";
+const pub=path=>db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+
+const video=m=>(m.content_type||"").startsWith("video/");
+
+/* Установка сайта как Android-приложения (PWA) */
+let installPrompt=null;
+const installButton=$("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ installPrompt=event;
+ installButton?.classList.remove("hidden");
+});
+window.addEventListener("appinstalled",()=>{
+ installPrompt=null;
+ installButton?.classList.add("hidden");
+});
+if(installButton){
+ installButton.addEventListener("click",async()=>{
+  if(!installPrompt){
+   say("feedStatus","Если кнопка установки недоступна: открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».");
+   return;
+  }
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+  installButton.classList.add("hidden");
+ });
+}
+
+/* Нижняя навигация на телефоне */
+function setDockActive(which){
+ ["mobileFeedNav","mobileProfileNav","mobileAccountNav"].forEach(id=>{
+  $(id)?.classList.toggle("active",id===which);
+ });
+}
+$("mobileFeedNav")?.addEventListener("click",()=>$("feedNav").click());
+$("mobileProfileNav")?.addEventListener("click",()=>$("profileNav").click());
+$("mobileAccountNav")?.addEventListener("click",()=>$("accountNav").click());
+
+
+
+function page(which){
+ ["feedPage","profilePage","accountPage","albumPage"].forEach(id=>$(id).classList.toggle("hidden",id!==which));
+ $("hero").classList.toggle("hidden",which==="albumPage");
+
+ // Подсветка нижней панели зависит от реально открытого раздела.
+ // Альбом относится к галерее; если профиль недоступен без входа,
+ // открывается аккаунт и подсвечивается «Аккаунт».
+ const activeDock = which==="profilePage" ? "mobileProfileNav"
+                  : which==="accountPage" ? "mobileAccountNav"
+                  : "mobileFeedNav";
+ setDockActive(activeDock);
+}
+
+function own(a){
+ return !!user&&(isAdmin()||a.owner_id===user.id);
+}
+
+function albumCard(a){
+ const list=media.filter(m=>m.album_id===a.id);
+ const el=document.createElement("article");
+ el.className="card";
+
+ const cover=document.createElement("div");
+ cover.className="cover";
+
+ if(list.length){
+  const img=document.createElement("img");
+  img.src=pub(list[0].storage_path);
+  img.alt=a.name;
+  img.loading="lazy";
+  cover.append(img);
+ }else{
+  cover.textContent="✦";
+ }
+
+ const info=document.createElement("div");
+ info.className="info";
+
+ const h=document.createElement("h3");
+ h.textContent=a.name;
+
+ const p=document.createElement("p");
+ p.textContent=list.length+" файлов · "+(a.owner_email||"участник");
+
+ info.append(h,p);
+
+ if(own(a)){
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Удалить альбом";
+  del.style.marginTop="12px";
+  del.onclick=e=>{
+   e.stopPropagation();
+   deleteAlbum(a,del);
+  };
+  info.append(del);
+ }
+
+ el.append(cover,info);
+ el.addEventListener("click",()=>openAlbum(a,true));
+ return el;
+}
+
+function renderFeed(){
+ const g=$("feedGrid");
+ g.replaceChildren();
+
+ const publicAlbums=albums.filter(a=>a.visibility!=="unlisted");
+
+ if(!publicAlbums.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Пока нет опубликованных альбомов. Будь первым!";
+  g.append(empty);
+  return;
+ }
+
+ publicAlbums.forEach(a=>g.append(albumCard(a)));
+}
+
+function renderProfile(){
+ const g=$("profileAlbums");
+ g.replaceChildren();
+
+ $("profileTitle").textContent=isAdmin()?"Профиль администратора":"Мой профиль";
+ $("profileEmail").textContent=user?.email||"";
+ $("profileTools").classList.toggle("hidden",!user);
+ $("profileLoginHint").classList.toggle("hidden",!!user);
+ $("adminTools").classList.toggle("hidden",!isAdmin());
+
+ const mine=albums.filter(own);
+
+ if(!mine.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="У тебя пока нет альбомов. Создай первый ниже.";
+  g.append(empty);
+ }else{
+  mine.forEach(a=>g.append(albumCard(a)));
+ }
+
+ const sel=$("uploadAlbum");
+ sel.replaceChildren(new Option("Выбери свой альбом",""));
+ mine.forEach(a=>sel.add(new Option(a.name,a.id)));
+}
+
+ function formatCommentDate(value){
+  if(!value)return "";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"":d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+ }
+
+ async function toggleLike(m,button){
+  if(!user){page("accountPage");say("authStatus","Войди в аккаунт, чтобы ставить лайки.");return;}
+  button.disabled=true;
+  try{
+   const {data:existing,error:findError}=await db.from("portfolio_likes")
+    .select("id").eq("media_id",m.id).eq("user_id",user.id).maybeSingle();
+   if(findError)throw findError;
+   if(existing){
+    const {error}=await db.from("portfolio_likes").delete().eq("id",existing.id);
+    if(error)throw error;
+   }else{
+    const {error}=await db.from("portfolio_likes").insert({media_id:m.id,user_id:user.id});
+    if(error)throw error;
+   }
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось изменить лайк: "+e.message);button.disabled=false;}
+ }
+
+ async function addComment(m,form,submit){
+  if(!user){page("accountPage");say("authStatus","Войди в аккаунт, чтобы оставлять комментарии.");return;}
+  const field=form.querySelector("textarea");
+  const body=field.value.trim();
+  if(!body){field.focus();return;}
+  if(body.length>1000){alert("Комментарий не должен превышать 1000 символов.");return;}
+  submit.disabled=true;
+  try{
+   const {error}=await db.from("portfolio_comments").insert({media_id:m.id,user_id:user.id,body});
+   if(error)throw error;
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось добавить комментарий: "+e.message);submit.disabled=false;}
+ }
+
+ async function deleteComment(c,button){
+  if(!confirm("Удалить этот комментарий?"))return;
+  button.disabled=true;
+  try{
+   const {error}=await db.from("portfolio_comments").delete().eq("id",c.id);
+   if(error)throw error;
+   if(activeAlbum)await renderAlbum(activeAlbum);
+  }catch(e){alert("Не удалось удалить комментарий: "+e.message);button.disabled=false;}
+ }
+
+
+ // Полноэкранный просмотр фото: масштабирование кнопками, жестом pinch и перетаскиванием.
+ const viewer=$("photoViewer"), viewerImage=$("photoViewerImage");
+ let viewerScale=1, viewerX=0, viewerY=0, viewerPointers=new Map(), pinchStart=0, pinchScale=1, dragX=0, dragY=0, lastTap=0, viewerHistory=false;
+ function paintViewer(){
+  viewerImage.style.transform=`translate(${viewerX}px,${viewerY}px) scale(${viewerScale})`;
+  $("viewerZoomValue").textContent=Math.round(viewerScale*100)+"%";
+ }
+ function setViewerScale(next){
+  viewerScale=Math.max(1,Math.min(8,next));
+  if(viewerScale===1){viewerX=0;viewerY=0;}
+  paintViewer();
+ }
+ function openPhotoViewer(src,alt){
+  viewerImage.src=src;viewerImage.alt=alt||"Фотография";
+  viewerScale=1;viewerX=0;viewerY=0;viewerPointers.clear();paintViewer();
+  viewer.classList.add("open");document.body.style.overflow="hidden";
+  viewerHistory=true;
+  history.pushState({...history.state,photoViewer:true},"",location.href);
+ }
+ function hidePhotoViewer(){
+  if(!viewer.classList.contains("open"))return;
+  viewer.classList.remove("open");viewerImage.removeAttribute("src");
+  document.body.style.overflow="";viewerPointers.clear();
+ }
+ function closePhotoViewer(){
+  if(!viewer.classList.contains("open"))return;
+  if(viewerHistory&&history.state?.photoViewer){history.back();}
+  else hidePhotoViewer();
+ }
+ $("viewerClose").onclick=closePhotoViewer;
+ $("viewerZoomIn").onclick=()=>setViewerScale(viewerScale*1.35);
+ $("viewerZoomOut").onclick=()=>setViewerScale(viewerScale/1.35);
+ $("viewerZoomReset").onclick=()=>setViewerScale(1);
+ viewer.addEventListener("click",e=>{if(e.target===viewer)closePhotoViewer();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closePhotoViewer();});
+ viewerImage.addEventListener("pointerdown",e=>{
+  e.preventDefault();viewerImage.setPointerCapture(e.pointerId);
+  viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size===1){dragX=e.clientX-viewerX;dragY=e.clientY-viewerY;}
+  if(viewerPointers.size===2){const pts=[...viewerPointers.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchScale=viewerScale;}
+ });
+ viewerImage.addEventListener("pointermove",e=>{
+  if(!viewerPointers.has(e.pointerId))return;
+  viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size>=2){
+   const pts=[...viewerPointers.values()];const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(pinchStart>0)setViewerScale(pinchScale*d/pinchStart);
+  }else if(viewerScale>1){viewerX=e.clientX-dragX;viewerY=e.clientY-dragY;paintViewer();}
+ });
+ function releaseViewerPointer(e){viewerPointers.delete(e.pointerId);if(viewerPointers.size===1){const p=[...viewerPointers.values()][0];dragX=p.x-viewerX;dragY=p.y-viewerY;}else if(!viewerPointers.size)pinchStart=0;}
+ viewerImage.addEventListener("pointerup",releaseViewerPointer);
+ viewerImage.addEventListener("pointercancel",releaseViewerPointer);
+ viewerImage.addEventListener("dblclick",e=>{e.preventDefault();setViewerScale(viewerScale>1?1:2.5);});
+ viewerImage.addEventListener("wheel",e=>{e.preventDefault();setViewerScale(viewerScale*(e.deltaY<0?1.15:1/1.15));},{passive:false});
+
+ async function renderAlbum(a){
+  activeAlbum=a;
+  const grid=$("albumPhotos");
+  grid.replaceChildren();
+  $("albumTitle").textContent=a.name;
+  $("albumPage").querySelector(".eyebrow").textContent=a.visibility==="unlisted"?"АЛЬБОМ ПО ССЫЛКЕ":"ПУБЛИЧНЫЙ АЛЬБОМ";
+  const list=media.filter(m=>m.album_id===a.id);
+  $("albumMeta").textContent=list.length+" файлов · "+(a.owner_email||"участник");
+  const oldDelete=$("deleteAlbumBtn");
+  if(oldDelete)oldDelete.remove();
+  if(own(a)){
+   const btn=document.createElement("button");
+   btn.id="deleteAlbumBtn";btn.className="danger";btn.textContent="🗑 Удалить альбом";
+   btn.style.marginBottom="15px";btn.onclick=()=>deleteAlbum(a,btn);
+   $("albumMeta").after(btn);
+  }
+  if(!list.length){
+   const empty=document.createElement("div");empty.className="empty";
+   empty.textContent="В альбоме пока нет фотографий.";grid.append(empty);page("albumPage");return;
+  }
+  const ids=list.map(m=>m.id);
+  let likes=[],comments=[];
+  try{
+   const [lr,cr]=await Promise.all([
+    db.from("portfolio_likes").select("id,media_id,user_id").in("media_id",ids),
+    db.from("portfolio_comments").select("id,media_id,user_id,body,created_at").in("media_id",ids).order("created_at",{ascending:true})
+   ]);
+   if(lr.error)throw lr.error;
+   if(cr.error)throw cr.error;
+   likes=lr.data||[];comments=cr.data||[];
+  }catch(e){
+   const warning=document.createElement("p");warning.className="status";
+   warning.textContent="Не удалось загрузить реакции и комментарии: "+e.message;
+   grid.append(warning);
+  }
+  if(activeAlbum?.id!==a.id)return;
+  list.forEach(m=>{
+   const card=document.createElement("article");card.className="photo";
+   const el=document.createElement(video(m)?"video":"img");
+   el.src=pub(m.storage_path);
+   if(video(m)){el.controls=true;el.preload="metadata";el.playsInline=true;}
+   else{
+    el.alt=a.name;el.loading="lazy";el.style.cursor="zoom-in";
+    el.addEventListener("click",()=>openPhotoViewer(el.currentSrc||el.src,el.alt));
+   }
+   card.append(el);
+
+   if(own(a)){
+    const actions=document.createElement("div");actions.className="actions";
+    const del=document.createElement("button");del.className="danger";del.textContent="Удалить файл";
+    del.onclick=()=>deleteMedia(m,del);actions.append(del);card.append(actions);
+   }
+
+   const itemLikes=likes.filter(x=>x.media_id===m.id);
+   const itemComments=comments.filter(x=>x.media_id===m.id);
+   const social=document.createElement("div");social.className="social";
+   const actions=document.createElement("div");actions.className="social-actions";
+   const like=document.createElement("button");
+   const liked=!!user&&itemLikes.some(x=>x.user_id===user.id);
+   like.className="like-btn"+(liked?" liked":"");
+   like.textContent=(liked?"❤️":"🤍")+" Нравится";
+   like.onclick=()=>toggleLike(m,like);
+   const likeCount=document.createElement("span");likeCount.className="social-count";
+   likeCount.textContent="❤️ "+itemLikes.length;
+   const commentCount=document.createElement("span");commentCount.className="social-count";
+   commentCount.textContent="💬 "+itemComments.length;
+   actions.append(like,likeCount,commentCount);social.append(actions);
+
+   const title=document.createElement("div");title.className="comments-title";title.textContent="Комментарии";social.append(title);
+   const commentList=document.createElement("div");commentList.className="comment-list";
+   if(!itemComments.length){
+    const none=document.createElement("p");none.className="social-hint";none.textContent="Пока нет комментариев.";commentList.append(none);
+   }
+   itemComments.forEach(c=>{
+    const box=document.createElement("div");box.className="comment";
+    const head=document.createElement("div");head.className="comment-head";
+    const author=document.createElement("span");author.className="comment-author";
+    author.textContent="Участник · "+String(c.user_id||"").slice(0,8);
+    const date=document.createElement("span");date.className="comment-date";date.textContent=formatCommentDate(c.created_at);
+    head.append(author,date);box.append(head);
+    const body=document.createElement("div");body.className="comment-body";body.textContent=c.body||"";box.append(body);
+    if(user&&(c.user_id===user.id||own(a))){
+     const del=document.createElement("button");del.className="danger comment-delete";del.textContent="Удалить";
+     del.onclick=()=>deleteComment(c,del);box.append(del);
+    }
+    commentList.append(box);
+   });
+   social.append(commentList);
+   if(user){
+    const form=document.createElement("form");form.className="comment-form";
+    const input=document.createElement("textarea");input.maxLength=1000;input.placeholder="Написать комментарий…";input.required=true;
+    const send=document.createElement("button");send.type="submit";send.textContent="Отправить";
+    form.append(input,send);form.onsubmit=e=>{e.preventDefault();addComment(m,form,send);};social.append(form);
+   }else{
+    const hint=document.createElement("p");hint.className="social-hint";hint.textContent="Войди в аккаунт, чтобы ставить лайки и комментировать.";social.append(hint);
+   }
+   card.append(social);grid.append(card);
+  });
+  page("albumPage");
+ }
+
+function openAlbum(a,push){
+ renderAlbum(a);
+ if(push){
+  const u=new URL(location.href);
+  u.searchParams.set("album",a.slug);
+  if(a.visibility==="unlisted"&&a.share_token)u.searchParams.set("share",a.share_token);
+  else u.searchParams.delete("share");
+  history.pushState(null,"",u);
+ }
+}
+
+async function load(){
+ say("feedStatus","Загружаем галерею…");
+
+ const [{data:a,error:ae},{data:m,error:me}]=await Promise.all([
+  db.from("portfolio_albums").select("*").order("created_at",{ascending:false}),
+  db.from("portfolio_media").select("*").order("created_at",{ascending:false})
+ ]);
+
+ if(ae)throw ae;
+ if(me)throw me;
+
+ albums=a||[];
+ media=m||[];
+
+ renderFeed();
+ renderProfile();
+ say("feedStatus","");
+
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("album");
+ const share=params.get("share");
+
+ if(slug){
+  const found=albums.find(a=>a.slug===slug&&
+   (a.visibility!=="unlisted"||(share&&a.share_token===share)));
+  if(found)openAlbum(found,false);
+  else page("feedPage");
+ }else{
+  page("feedPage");
+ }
+}
+
+async function syncUser(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+
+ user=data.session?.user||null;
+
+ $("accountNav").textContent=user?"Аккаунт":"Войти / регистрация";
+ $("profileNav").textContent=user?"Мой профиль":"Профиль";
+}
+
+async function signUp(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||password.length<8){
+  say("authStatus","Введи email и пароль не короче 8 символов.");
+  return;
+ }
+
+ const {data,error}=await db.auth.signUp({email,password});
+
+ if(error){
+  say("authStatus","Ошибка регистрации: "+error.message);
+  return;
+ }
+
+ say("authStatus",data.session?"Аккаунт создан.":"Аккаунт создан. Проверь почту для подтверждения, затем войди.");
+
+ if(data.session){
+  await syncUser();
+  await load();
+  page("profilePage");
+ }
+}
+
+async function signIn(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  say("authStatus","Не удалось войти: "+error.message);
+  return;
+ }
+
+ await syncUser();
+ await load();
+ page("profilePage");
+}
+
+async function createAlbum(){
+ if(!user)return;
+
+ const name=$("albumName").value.trim();
+
+ if(!name){
+  say("createStatus","Напиши название альбома.");
+  return;
+ }
+
+ let slug=slugify(name),suffix=2;
+ while(albums.some(a=>a.slug===slug)){
+  slug=slugify(name)+"-"+suffix++;
+ }
+
+ const visibility=$("albumPublic").checked?"public":"unlisted";
+ const shareToken=crypto.randomUUID();
+
+ const {error}=await db.from("portfolio_albums").insert({
+  name,slug,owner_id:user.id,visibility,share_token:shareToken
+ });
+
+ if(error){
+  say("createStatus","Не удалось создать альбом: "+error.message);
+  return;
+ }
+
+ $("albumName").value="";
+ $("albumPublic").checked=true;
+ say("createStatus",visibility==="public"?"Альбом опубликован в общей галерее!":"Альбом создан. Он скрыт из общей галереи; ссылку можно скопировать внутри альбома.");
+ await load();
+ page("profilePage");
+}
+
+async function upload(){
+ const albumId=$("uploadAlbum").value;
+ const files=[...$("files").files];
+ const a=albums.find(x=>x.id===albumId);
+
+ if(!a||!own(a)){
+  say("uploadStatus","Выбери свой альбом.");
+  return;
+ }
+
+ if(!files.length){
+  say("uploadStatus","Выбери файлы.");
+  return;
+ }
+
+ $("uploadFiles").disabled=true;
+
+ try{
+  let done=0;
+
+  for(const f of files){
+   if(!ALLOWED.includes(f.type))throw Error(f.name+": неподдерживаемый тип файла.");
+   if(f.size>MAX)throw Error(f.name+": файл больше 50 МБ.");
+
+   const ext=(f.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"")||"file";
+   const path="users/"+user.id+"/albums/"+a.id+"/"+crypto.randomUUID()+"."+ext;
+
+   const up=await db.storage.from(BUCKET).upload(path,f,{
+    contentType:f.type,upsert:false,cacheControl:"3600"
+   });
+
+   if(up.error)throw up.error;
+
+   const ins=await db.from("portfolio_media").insert({
+    storage_path:path,
+    album_id:a.id,
+    content_type:f.type,
+    owner_id:user.id
+   });
+
+   if(ins.error){
+    await db.storage.from(BUCKET).remove([path]);
+    throw ins.error;
+   }
+
+   done++;
+   say("uploadStatus","Опубликовано "+done+" из "+files.length);
+  }
+
+  $("files").value="";
+  say("uploadStatus","Готово! Материалы опубликованы.");
+  await load();
+  page("profilePage");
+
+ }catch(e){
+  say("uploadStatus","Ошибка: "+e.message);
+ }finally{
+  $("uploadFiles").disabled=false;
+ }
+}
+
+async function deleteMedia(m,b){
+ if(!confirm("Удалить этот файл?"))return;
+
+ b.disabled=true;
+
+ try{
+  const {error:se}=await db.storage.from(BUCKET).remove([m.storage_path]);
+  if(se)throw se;
+
+  const {error:de}=await db.from("portfolio_media").delete().eq("id",m.id);
+  if(de)throw de;
+
+  await load();
+
+  if(activeAlbum){
+   const a=albums.find(x=>x.id===activeAlbum.id);
+   if(a)openAlbum(a,false);
+  }
+
+ }catch(e){
+  alert("Не удалось удалить: "+e.message);
+  b.disabled=false;
+ }
+}
+
+async function deleteAlbum(a,b){
+ if(!own(a)){
+  alert("Нет прав на удаление этого альбома.");
+  return;
+ }
+
+ if(!confirm("Удалить альбом «"+a.name+"» и все фотографии внутри?"))return;
+
+ b.disabled=true;
+
+ try{
+  const {data:items,error:me}=await db
+   .from("portfolio_media")
+   .select("id,storage_path")
+   .eq("album_id",a.id);
+
+  if(me)throw me;
+
+  const paths=(items||[]).map(m=>m.storage_path);
+
+  if(paths.length){
+   const {error:se}=await db.storage.from(BUCKET).remove(paths);
+   if(se)throw se;
+  }
+
+  const {error:de}=await db.from("portfolio_media")
+   .delete().eq("album_id",a.id);
+
+  if(de)throw de;
+
+  const {error:ae}=await db.from("portfolio_albums")
+   .delete().eq("id",a.id);
+
+  if(ae)throw ae;
+
+  activeAlbum=null;
+  say("createStatus","Альбом удалён.");
+  await load();
+  page("profilePage");
+
+ }catch(e){
+  alert("Не удалось удалить альбом: "+e.message);
+  b.disabled=false;
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ await syncUser();
+ await load();
+ page("feedPage");
+}
+
+$("feedNav").onclick=()=>{
+ history.pushState(null,"",location.pathname);
+ page("feedPage");
+ window.scrollTo(0,0);
+};
+
+$("profileNav").onclick=()=>page(user?"profilePage":"accountPage");
+$("accountNav").onclick=()=>page("accountPage");
+
+$("homeLink").onclick=e=>{
+ e.preventDefault();
+ history.pushState(null,"",location.pathname);
+ page("feedPage");
+ window.scrollTo(0,0);
+};
+
+$("backFeed").onclick=()=>{
+ history.pushState(null,"",location.pathname);
+ page("feedPage");
+};
+
+$("signUp").onclick=()=>signUp().catch(e=>say("authStatus",e.message));
+$("signIn").onclick=()=>signIn().catch(e=>say("authStatus",e.message));
+$("createAlbum").onclick=()=>createAlbum().catch(e=>say("createStatus",e.message));
+$("uploadFiles").onclick=()=>upload();
+$("logout").onclick=()=>logout();
+
+$("copyLink").onclick=async()=>{
+ if(!activeAlbum){
+  say("copyStatus","Сначала открой альбом.");
+  return;
+ }
+
+ const u=new URL(location.href);
+ u.searchParams.set("album",activeAlbum.slug);
+ if(activeAlbum.visibility==="unlisted"&&activeAlbum.share_token)u.searchParams.set("share",activeAlbum.share_token);
+ else u.searchParams.delete("share");
+ const link=u.href;
+
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(link);
+   say("copyStatus","Ссылка скопирована!");
+   return;
+  }
+ }catch(err){}
+
+ const area=document.createElement("textarea");
+ area.value=link;
+ area.style.position="fixed";
+ area.style.opacity="0";
+ document.body.appendChild(area);
+ area.select();
+
+ const copied=document.execCommand("copy");
+ area.remove();
+
+ if(copied){
+  say("copyStatus","Ссылка скопирована!");
+ }else{
+  say("copyStatus","Ссылка: "+link);
+ }
+};
+
+db.auth.onAuthStateChange(()=>{
+ setTimeout(async()=>{
+  try{
+   await syncUser();
+   await load();
+  }catch(e){
+   say("feedStatus",e.message);
+  }
+ },0);
+});
+
+window.addEventListener("popstate",()=>{
+ if(viewer.classList.contains("open")){
+  viewerHistory=false;hidePhotoViewer();return;
+ }
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("album");
+ const share=params.get("share");
+ const a=albums.find(x=>x.slug===slug&&
+  (x.visibility!=="unlisted"||(share&&x.share_token===share)));
+
+ if(a)openAlbum(a,false);
+ else page("feedPage");
+});
+
+try{
+ await syncUser();
+ await load();
+}catch(e){
+ say("feedStatus","Ошибка загрузки: "+e.message);
+}
+
+})();
+</script>
+</body>
+</html>
