@@ -290,6 +290,24 @@ footer{
 }
 @media(min-width:561px){.mobile-dock{display:none!important}}
 
+/* Временное новогоднее оформление: включается только по желанию посетителя */
+#newYearToggle{white-space:nowrap}
+body.newyear:before{
+ content:"";position:fixed;inset:0;z-index:19;pointer-events:none;opacity:.62;
+ background-image:radial-gradient(2px 2px at 25px 35px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 85px 95px,#dceaff 98%,transparent),radial-gradient(2px 2px at 145px 155px,#fff 98%,transparent),radial-gradient(1px 1px at 195px 55px,#fff 98%,transparent);
+ background-size:220px 220px;animation:nySnow 12s linear infinite;
+}
+body.newyear header{border-bottom-color:#d6b66b55;box-shadow:0 2px 22px #d6b66b12}
+body.newyear header:after{
+ content:"✦  ✧  ✦  ✧  ✦  ✧  ✦  ✧  ✦  ✧  ✦  ✧  ✦";
+ display:block;text-align:center;letter-spacing:clamp(5px,2vw,18px);font-size:13px;
+ color:#f1d58a;text-shadow:0 0 9px #f1d58a;line-height:18px;pointer-events:none;
+}
+body.newyear .hero{border-color:#d6b66b55;box-shadow:0 12px 45px #d6b66b12}
+body.newyear .hero .eyebrow{color:#f1d58a}
+@keyframes nySnow{from{background-position:0 -220px,0 -110px,0 -330px,0 -55px}to{background-position:0 0,0 110px,0 -110px,0 165px}}
+@media(prefers-reduced-motion:reduce){body.newyear:before{animation:none}}
+
 </style>
 </head>
 <body>
@@ -300,6 +318,7 @@ footer{
 <button class="navbtn" id="profileNav">Профиль</button>
 <button class="navbtn" id="accountNav">Войти / регистрация</button>
 <button class="navbtn install-app-btn hidden" id="installAppBtn">Установить приложение</button>
+<button class="navbtn" id="newYearToggle" type="button" aria-pressed="false">🎄 Новогодний режим: выкл.</button>
 </nav>
 </header>
 
@@ -452,6 +471,22 @@ const MAX=50*1024*1024;
 const ALLOWED=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
 
 const $=id=>document.getElementById(id);
+
+// Новогодний режим не меняет основную тему и запоминает выбор на этом устройстве.
+const newYearToggle=$("newYearToggle");
+const setNewYearMode=enabled=>{
+ document.body.classList.toggle("newyear",enabled);
+ newYearToggle.textContent=enabled?"🎄 Новогодний режим: вкл.":"🎄 Новогодний режим: выкл.";
+ newYearToggle.setAttribute("aria-pressed",String(enabled));
+};
+let newYearEnabled=false;
+try{newYearEnabled=localStorage.getItem("mt-newyear-mode")==="on";}catch(e){}
+setNewYearMode(newYearEnabled);
+newYearToggle.addEventListener("click",()=>{
+ newYearEnabled=!document.body.classList.contains("newyear");
+ setNewYearMode(newYearEnabled);
+ try{localStorage.setItem("mt-newyear-mode",newYearEnabled?"on":"off");}catch(e){}
+});
 const db=window.supabase?.createClient(SUPABASE_URL,KEY);
 
 if(!db){
