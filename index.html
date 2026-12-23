@@ -326,6 +326,7 @@ body.newyear .hero .eyebrow{color:#f1d58a}
   <button type="button" id="mobileFeedNav" class="dock-btn active"><span>✦</span><small>Галерея</small></button>
   <button type="button" id="mobileProfileNav" class="dock-btn"><span>◉</span><small>Профиль</small></button>
   <button type="button" id="mobileAccountNav" class="dock-btn"><span>⌁</span><small>Аккаунт</small></button>
+  <button type="button" id="newYearToggleMobile" class="dock-btn" aria-pressed="false"><span>🎄</span><small>Новый год</small></button>
 </nav>
 
 <main>
@@ -474,19 +475,26 @@ const $=id=>document.getElementById(id);
 
 // Новогодний режим не меняет основную тему и запоминает выбор на этом устройстве.
 const newYearToggle=$("newYearToggle");
+const newYearToggleMobile=$("newYearToggleMobile");
 const setNewYearMode=enabled=>{
  document.body.classList.toggle("newyear",enabled);
  newYearToggle.textContent=enabled?"🎄 Новогодний режим: вкл.":"🎄 Новогодний режим: выкл.";
  newYearToggle.setAttribute("aria-pressed",String(enabled));
+ if(newYearToggleMobile){
+  newYearToggleMobile.setAttribute("aria-pressed",String(enabled));
+  newYearToggleMobile.querySelector("small").textContent=enabled?"Новый год ✓":"Новый год";
+ }
 };
-let newYearEnabled=false;
-try{newYearEnabled=localStorage.getItem("mt-newyear-mode")==="on";}catch(e){}
+let newYearEnabled=true;
+try{const savedNewYearMode=localStorage.getItem("mt-newyear-mode");newYearEnabled=savedNewYearMode===null?true:savedNewYearMode==="on";}catch(e){}
 setNewYearMode(newYearEnabled);
-newYearToggle.addEventListener("click",()=>{
+const toggleNewYearMode=()=>{
  newYearEnabled=!document.body.classList.contains("newyear");
  setNewYearMode(newYearEnabled);
  try{localStorage.setItem("mt-newyear-mode",newYearEnabled?"on":"off");}catch(e){}
-});
+};
+newYearToggle.addEventListener("click",toggleNewYearMode);
+if(newYearToggleMobile)newYearToggleMobile.addEventListener("click",toggleNewYearMode);
 const db=window.supabase?.createClient(SUPABASE_URL,KEY);
 
 if(!db){
