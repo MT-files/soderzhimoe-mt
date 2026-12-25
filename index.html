@@ -159,9 +159,25 @@ input::placeholder{color:#77778f}
 .row{display:flex;gap:11px;flex-wrap:wrap;margin:14px 0}
 .row input,.row select{flex:1 1 190px}
 .hidden{display:none!important}
-.photos{columns:3 230px;column-gap:17px}
+
+.ad-slot{
+ margin:18px 0 14px;padding:18px 12px;min-height:82px;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ border:1px dashed #8b82b855;border-radius:16px;
+ background:linear-gradient(120deg,#171526,#121321);
+ color:var(--muted);font-size:13px;
+}
+.account-info{
+ margin:0 0 22px;padding:15px 17px;border-radius:16px;
+ border:1px solid #ffffff16;background:linear-gradient(145deg,#1a1a2a,#13131f);
+}
+.account-info h3{margin:0 0 6px;font-size:15px}
+.account-info p{margin:4px 0;color:var(--muted);font-size:12px;line-height:1.5}
+.account-info .account-state{color:var(--text);font-size:13px}
+
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .photo{
- width:100%;break-inside:avoid;background:#171725;
+ width:100%;break-inside:avoid;margin:0;background:#171725;
  border:1px solid #ffffff12;margin:0 0 17px;
  border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #0003;
 }
@@ -209,8 +225,8 @@ footer{
  .hero p{font-size:14px}
  .sectionhead{display:block}
  .panel{padding:19px}
- .photos{columns:1;column-gap:0}
- .photo{width:100%;margin-bottom:14px}
+ .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .photo{width:100%;margin:0}
 }
 .visibility-option{display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px;margin:10px 0}
 .visibility-option input{width:18px;height:18px;accent-color:#a78bfa}
@@ -330,6 +346,14 @@ body.newyear .hero .eyebrow{color:#f1d58a}
 </nav>
 
 <main>
+<div class="ad-slot" id="adSlot" aria-label="Рекламное место">
+  <span>Рекламное место</span>
+</div>
+<section class="account-info" id="accountInfoPanel" aria-label="Информация аккаунта и конфиденциальности">
+  <h3>Информация аккаунта и конфиденциальности</h3>
+  <p class="account-state" id="accountInfoState">Вы просматриваете сайт без входа.</p>
+  <p>Публичные альбомы доступны без регистрации. Для создания альбомов и загрузки материалов нужен аккаунт. Видимость каждого альбома выбирает его владелец.</p>
+</section>
 <section class="hero" id="hero">
 <div class="eyebrow">ТВОЁ ТВОРЧЕСКОЕ ПРОСТРАНСТВО</div>
 <h1>Покажи миру свой взгляд.</h1>
@@ -993,6 +1017,12 @@ async function syncUser(){
 
  user=data.session?.user||null;
 
+ const accountInfoState=$("accountInfoState");
+ if(accountInfoState){
+  accountInfoState.textContent=user
+   ?"Вы вошли как "+(user.email||"пользователь")+"."
+   :"Вы просматриваете сайт без входа.";
+ }
  $("accountNav").textContent=user?"Аккаунт":"Войти / регистрация";
  $("profileNav").textContent=user?"Мой профиль":"Профиль";
 }
